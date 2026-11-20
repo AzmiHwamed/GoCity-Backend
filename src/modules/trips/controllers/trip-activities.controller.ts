@@ -23,7 +23,7 @@ import { CurrentUser } from '../../auth/decorators';
 import { TripRole, TripRoleGuard } from '../access/trip-role.guard';
 import { AuthUser } from '../../auth/interfaces/auth-user.interface';
 import { ActivityDetailsDto, QueryActivitiesDto, UpdateActivityDto } from '../dto/activity.dto';
-import { CopyActivityDto } from '../dto/sharing.dto';
+import { CopyActivityDto, ImportTripActivitiesDto } from '../dto/sharing.dto';
 import { TripActivity } from '../entities/trip-activity.entity';
 import { TripActivitiesService } from '../services/trip-activities.service';
 import { TripMemberRole } from '../trip.enums';
@@ -101,6 +101,20 @@ export class TripActivitiesController {
     @Body() dto: CopyActivityDto,
   ): Promise<TripActivity> {
     return this.activitiesService.copyTo(tripId, activityId, user, dto);
+  }
+
+  @Post('import/preview')
+  @ApiOperation({ summary: 'Check an itinerary import for time conflicts' })
+  importPreview(@Param('tripId', ParseIntPipe) tripId: number, @CurrentUser() user: AuthUser, @Body() dto: ImportTripActivitiesDto) {
+    return this.activitiesService.importPreview(tripId, user, dto);
+  }
+
+  @Post('import')
+  @ApiOperation({ summary: 'Import a visible trip itinerary into one editable trip' })
+  @ApiCreatedResponse({ type: [TripActivity] })
+  @ResponseTitle('Itinerary imported')
+  importAll(@Param('tripId', ParseIntPipe) tripId: number, @CurrentUser() user: AuthUser, @Body() dto: ImportTripActivitiesDto) {
+    return this.activitiesService.importAll(tripId, user, dto);
   }
 
   @Delete(':activityId')

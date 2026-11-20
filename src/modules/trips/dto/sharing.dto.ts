@@ -1,5 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
+  ArrayMaxSize,
+  IsArray,
   IsEnum,
   IsIn,
   IsInt,
@@ -86,6 +88,20 @@ export class CopyActivityDto {
   @IsString()
   @MaxLength(32)
   shareCode?: string;
+}
+
+export class ImportActivityTimeDto {
+  @IsInt() @Min(1) sourceActivityId: number;
+  @IsInt() @Min(1) dayNumber: number;
+  @Matches(/^([01]\d|2[0-3]):[0-5]\d$/) startTime: string;
+  @Matches(/^([01]\d|2[0-3]):[0-5]\d$/) endTime: string;
+}
+
+/** Imports all activities from a visible trip into one editable trip. */
+export class ImportTripActivitiesDto {
+  @IsInt() @Min(1) targetTripId: number;
+  @IsOptional() @IsString() @MaxLength(32) shareCode?: string;
+  @IsOptional() @IsArray() @ArrayMaxSize(100) fixes?: ImportActivityTimeDto[];
 }
 
 // ── Browsing / listing ─────────────────────────────────────
