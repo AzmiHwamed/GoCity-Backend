@@ -78,6 +78,7 @@ describe('TripsService', () => {
   const places = { getCity: jest.fn() };
   const gallery = {
     findForTrips: jest.fn(async () => []),
+    copyGallery: jest.fn(async () => undefined),
     assertCanAdd: jest.fn(),
     add: jest.fn(),
   };
@@ -108,7 +109,7 @@ describe('TripsService', () => {
         { provide: getRepositoryToken(TripTip), useValue: tipsRepo },
         { provide: TripGalleryService, useValue: gallery },
         { provide: PlacesService, useValue: places },
-        { provide: getRepositoryToken(TripExpense), useValue: { createQueryBuilder: () => qb } },
+        { provide: getRepositoryToken(TripExpense), useValue: { createQueryBuilder: () => qb, findOne: jest.fn(async () => null), update: jest.fn() } },
         { provide: UsersService, useValue: usersService },
         { provide: getRepositoryToken(Favorite), useValue: favoritesRepo },
         { provide: getRepositoryToken(OrganizationProgram), useValue: { find: jest.fn(async () => []) } },

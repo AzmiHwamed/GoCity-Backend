@@ -31,6 +31,7 @@ describe('TripActivitiesService.copyTo', () => {
     createdById: 7,
   });
   const activities = {
+    find: jest.fn(async () => []),
     findOne: jest.fn(async () => source),
     create: jest.fn((d: Partial<TripActivity>) => Object.assign(new TripActivity(), d)),
     save: jest.fn(async (a: TripActivity) => ({ ...a, id: 50 })),

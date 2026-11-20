@@ -36,6 +36,25 @@ export class TripGalleryService {
     return this.findForTrips([tripId]);
   }
 
+  /**
+   * Copies a trip's photos (and which one is the cover) to another trip, e.g. when a trip is copied.
+   * A photo whose file is missing is skipped rather than failing the copy.
+   */
+  async copyGallery(sourceTrip: Trip, targetTripId: number, ownerId: number): Promise<void> {
+    const images = await this.findForTrips([sourceTrip.id]);
+    const copies: { sourceId: number; copyId: number }[] = [];
+    for (const [position, image] of images.entries()) {
+      try {
+        const copy = await this.mediaService.duplicate(image, { ownerId, entityId: targetTripId, position });
+        copies.push({ sourceId: image.id, copyId: copy.id });
+      } catch {
+        // file gone from disk: keep copying the rest
+      }
+    }
+    const cover = copies.find((c) => c.sourceId === sourceTrip.coverMediaId) ?? copies[0];
+    if (cover) await this.trips.update(targetTripId, { coverMediaId: cover.copyId });
+  }
+
   /** Images of several trips at once, each trip's in gallery order. */
   async findForTrips(tripIds: number[]): Promise<Media[]> {
     if (!tripIds.length) return [];

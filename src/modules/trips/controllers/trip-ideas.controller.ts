@@ -38,7 +38,7 @@ class IdeaQueryDto {
   status?: IdeaStatus;
 }
 
-/** All members (viewers too) can propose and vote. */
+/** Editors and owners propose ideas; every member, viewers included, can vote on them. */
 @ApiTags('Trip ideas')
 @ApiBearerAuth()
 @UseGuards(TripRoleGuard)
@@ -48,8 +48,10 @@ export class TripIdeasController {
   constructor(private readonly ideasService: TripIdeasService, private readonly messages: TripMessagesService, private readonly chat: TripChatGateway) {}
 
   @Post()
+  // Proposing adds to the plan, so it needs edit rights like adding an activity does.
+  @TripRole(TripMemberRole.EDITOR)
   @ApiOperation({
-    summary: 'Propose an activity idea',
+    summary: 'Propose an activity idea (editors and owners)',
     description:
       'Your own vote counts as yes. When more than half of the members vote yes, it becomes an activity.',
   })

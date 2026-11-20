@@ -12,6 +12,7 @@ describe('Activity locations', () => {
   let service: TripActivitiesService;
   const existing = { current: new TripActivity() };
   const activities = {
+    find: jest.fn(async () => []),
     findOne: jest.fn(async () => existing.current),
     create: jest.fn((d: Partial<TripActivity>) => Object.assign(new TripActivity(), d)),
     save: jest.fn(async (a: TripActivity) => a),

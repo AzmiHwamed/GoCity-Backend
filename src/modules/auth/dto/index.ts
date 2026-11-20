@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional, OmitType } from '@nestjs/swagger';
 import {
+  Equals,
   IsBoolean,
   IsEmail,
   IsHexadecimal,
@@ -16,23 +17,16 @@ import { User } from '../../users/entities/user.entity';
 
 /** Public registration creates standard user accounts only. Admins create organizations. */
 export class RegisterDto extends OmitType(CreateUserDto, ['role', 'organizationName'] as const) {
-  @ApiPropertyOptional({
-    example: true,
-    description:
-      'The user ticked "I agree to the Terms of Use and Privacy Policy". Records the current ' +
-      'versions. Optional so older clients keep working; they are asked to accept after login.',
-  })
-  @IsOptional()
-  @IsBoolean()
-  acceptTerms?: boolean;
+  @ApiProperty({ example: true, description: 'Must be true: the user ticked "I agree to the Terms of Use and Privacy Policy". Records the current versions.' })
+  @Equals(true, { message: 'You must accept the Terms of Use and Privacy Policy to create an account' })
+  acceptTerms: boolean;
 }
 
 /** Public registration payload for a business that publishes reusable programs. */
 export class OrganizationRegisterDto extends OmitType(CreateUserDto, ['role'] as const) {
-  @ApiPropertyOptional({ example: true })
-  @IsOptional()
-  @IsBoolean()
-  acceptTerms?: boolean;
+  @ApiProperty({ example: true, description: 'Must be true: the organization accepts the Terms of Use and Privacy Policy.' })
+  @Equals(true, { message: 'You must accept the Terms of Use and Privacy Policy to create an account' })
+  acceptTerms: boolean;
 }
 
 export class LoginDto {
@@ -45,6 +39,14 @@ export class LoginDto {
   @IsString()
   @IsNotEmpty()
   password: string;
+
+  @ApiPropertyOptional({
+    example: true,
+    description: 'The user ticked "I agree to the Terms of Use and Privacy Policy". Required when they have not accepted the current versions yet; records the acceptance.',
+  })
+  @IsOptional()
+  @IsBoolean()
+  acceptTerms?: boolean;
 }
 
 export class SocialLoginDto {

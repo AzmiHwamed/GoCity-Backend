@@ -38,6 +38,10 @@ export class Trip extends BaseEntity {
   })
   budgetPerPerson: number | null;
 
+  @ApiProperty({ example: 'EUR', description: 'Currency of the budget, activity costs and trip totals' })
+  @Column({ type: 'varchar', length: 3, default: 'EUR' })
+  currency: string;
+
   @ApiPropertyOptional({ example: 'Hotel Avenida', nullable: true })
   @Column({ name: 'hotel_name', type: 'varchar', length: 200, nullable: true })
   hotelName: string | null;

@@ -27,6 +27,7 @@ import { UserRole } from '../users/entities/user.entity';
 import {
   ApplyProgramDto,
   CreateOrganizationProgramDto,
+  AdminPublishProgramDto,
   SetProgramCoverDto,
   UpdateOrganizationProgramDto,
 } from './dto/organization-program.dto';
@@ -117,6 +118,37 @@ export class OrganizationsController {
   @ResponseTitle('Program deleted')
   remove(@Param('id', ParseIntPipe) programId: number, @CurrentUser('id') id: number) {
     return this.organizations.remove(programId, id);
+  }
+}
+
+@ApiTags('Organization programs')
+@ApiBearerAuth()
+@Controller('admin/programs')
+export class AdminProgramsController {
+  constructor(private readonly organizations: OrganizationsService) {}
+
+  @Get()
+  @Roles(UserRole.ADMIN)
+  @ApiOperation({ summary: 'All organization programs, drafts included (admin)' })
+  list() {
+    return this.organizations.adminPrograms();
+  }
+
+  @Patch(':id/publish')
+  @Roles(UserRole.ADMIN)
+  @ApiOperation({ summary: 'Publish or unpublish any program (admin moderation)' })
+  @ResponseTitle('Program updated')
+  setPublished(@Param('id', ParseIntPipe) id: number, @Body() dto: AdminPublishProgramDto) {
+    return this.organizations.adminSetPublished(id, dto.isPublished);
+  }
+
+  @Delete(':id')
+  @Roles(UserRole.ADMIN)
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Delete any program and its photos (admin moderation)' })
+  @ResponseTitle('Program deleted')
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return this.organizations.adminRemove(id);
   }
 }
 

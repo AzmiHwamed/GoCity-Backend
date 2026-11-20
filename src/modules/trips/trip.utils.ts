@@ -20,9 +20,24 @@ export function addDays(date: string, days: number): string {
   return new Date(parseDateOnly(date) + days * DAY_MS).toISOString().slice(0, 10);
 }
 
+/** Longest trip we plan day by day. */
+export const MAX_TRIP_DAYS = 90;
+/** Past trips stay allowed (people share trips they already took), within reason. */
+export const EARLIEST_TRIP_YEAR = 2000;
+export const MAX_YEARS_AHEAD = 5;
+
 export function assertValidDateRange(startDate: string, endDate: string): void {
   if (parseDateOnly(endDate) < parseDateOnly(startDate)) {
     throw new BadRequestException('endDate must be on or after startDate');
+  }
+  const days = tripDurationDays(startDate, endDate);
+  if (days > MAX_TRIP_DAYS) {
+    throw new BadRequestException(`A trip can be at most ${MAX_TRIP_DAYS} days long (this one is ${days})`);
+  }
+  const latest = new Date();
+  latest.setUTCFullYear(latest.getUTCFullYear() + MAX_YEARS_AHEAD);
+  if (Number(startDate.slice(0, 4)) < EARLIEST_TRIP_YEAR || parseDateOnly(endDate) > latest.getTime()) {
+    throw new BadRequestException(`Trip dates must be between ${EARLIEST_TRIP_YEAR} and ${MAX_YEARS_AHEAD} years from now`);
   }
 }
 

@@ -10,6 +10,7 @@ import { TripActivity } from '../entities/trip-activity.entity';
 import { Trip } from '../entities/trip.entity';
 import { ActivityKind, TripMemberRole } from '../trip.enums';
 import { assertHasLocation, hasLocation, validateActivityDetails } from './activity-validation';
+import { assertNoOverlap } from './activity-overlap';
 
 @Injectable()
 export class TripActivitiesService {
@@ -44,6 +45,7 @@ export class TripActivitiesService {
     });
     validateActivityDetails(activity, trip.durationDays);
     assertHasLocation(activity);
+    await assertNoOverlap(this.activities, tripId, activity);
     return this.activities.save(activity);
   }
 
@@ -57,6 +59,7 @@ export class TripActivitiesService {
     validateActivityDetails(activity, trip.durationDays);
     // Older activities without a location can still be edited, but one can't lose its location.
     if (hadLocation) assertHasLocation(activity);
+    await assertNoOverlap(this.activities, tripId, activity, { excludeId: activity.id });
     return this.activities.save(activity);
   }
 
@@ -82,6 +85,7 @@ export class TripActivitiesService {
       createdById: viewer.id,
     });
     validateActivityDetails(copy, target.durationDays);
+    await assertNoOverlap(this.activities, target.id, copy);
     return this.activities.save(copy);
   }
 

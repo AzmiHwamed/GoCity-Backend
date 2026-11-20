@@ -1,5 +1,6 @@
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import {
+  ForbiddenException,
   BadRequestException,
   Inject,
   Injectable,
@@ -106,12 +107,13 @@ export class AuthService {
     return this.issueToken(await this.usersService.activate(user.id), client);
   }
 
-  async login({ email, password }: LoginDto, client?: ClientInfo): Promise<AuthResponseDto> {
+  async login({ email, password, acceptTerms }: LoginDto, client?: ClientInfo): Promise<AuthResponseDto> {
     const user = await this.usersService.findByEmailWithPassword(email);
     if (!user || !(await bcrypt.compare(password, user.password))) {
       throw new UnauthorizedException('Invalid email or password');
     }
     if (!user.isActive) throw new UnauthorizedException('This account is disabled');
+    await this.requireTermsAcceptance(user.id, acceptTerms);
     return this.issueToken(await this.usersService.findOne(user.id), client);
   }
 
@@ -137,7 +139,19 @@ export class AuthService {
       await this.legal.accept(user.id);
     }
     if (!user.isActive) throw new UnauthorizedException('This account is disabled');
+    await this.requireTermsAcceptance(user.id, dto.acceptTerms);
     return this.issueToken(await this.usersService.findOne(user.id), client);
+  }
+
+  /**
+   * Signing in requires agreeing to the current Terms of Use and Privacy Policy: a tick records it,
+   * and without one the sign-in is refused unless the user already accepted these exact versions.
+   */
+  private async requireTermsAcceptance(userId: number, acceptTerms?: boolean) {
+    if (acceptTerms) { await this.legal.accept(userId); return; }
+    if ((await this.legal.status(userId)).needsAcceptance) {
+      throw new ForbiddenException('Accept the Terms of Use and Privacy Policy to sign in');
+    }
   }
 
   /**

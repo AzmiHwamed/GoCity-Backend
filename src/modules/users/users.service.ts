@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcryptjs';
-import { Brackets, In, IsNull, Repository } from 'typeorm';
+import { Brackets, In, IsNull, MoreThanOrEqual, Repository } from 'typeorm';
 import { RefreshToken } from '../auth/entities/refresh-token.entity';
 import { Paginated } from '../../common/dto/paginated-response.dto';
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
@@ -17,6 +17,7 @@ import { TripVisibility } from '../trips/trip.enums';
 import { Interest } from '../interests/entities/interest.entity';
 import { CreateUserDto } from './dto/create-user.dto';
 import { QueryUserDto } from './dto/query-user.dto';
+import { AdminTripsQueryDto } from './dto/admin-trips-query.dto';
 import {
   SearchUsersDto,
   UserSearchResultDto,
@@ -100,26 +101,38 @@ export class UsersService {
     admins: number;
     trips: number;
     publicTrips: number;
+    disabledUsers: number;
+    newUsers30d: number;
+    newTrips30d: number;
+    linkTrips: number;
   }> {
-    const [users, travellers, agencies, admins, trips, publicTrips] = await Promise.all([
+    const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+    const [users, travellers, agencies, admins, trips, publicTrips, disabledUsers, newUsers30d, newTrips30d, linkTrips] = await Promise.all([
       this.usersRepository.count(),
       this.usersRepository.count({ where: { role: UserRole.USER } }),
       this.usersRepository.count({ where: { role: UserRole.ORGANIZATION } }),
       this.usersRepository.count({ where: { role: UserRole.ADMIN } }),
       this.trips.count(),
       this.trips.count({ where: { visibility: TripVisibility.PUBLIC } }),
+      this.usersRepository.count({ where: { isActive: false } }),
+      this.usersRepository.count({ where: { createdAt: MoreThanOrEqual(since) } }),
+      this.trips.count({ where: { createdAt: MoreThanOrEqual(since) } }),
+      this.trips.count({ where: { visibility: TripVisibility.LINK } }),
     ]);
-    return { users, travellers, agencies, admins, trips, publicTrips };
+    return { users, travellers, agencies, admins, trips, publicTrips, disabledUsers, newUsers30d, newTrips30d, linkTrips };
   }
 
   /** All trips, including private ones, for platform administration only. */
-  async adminTrips(query: PaginationQueryDto): Promise<Paginated<Trip>> {
-    const [items, total] = await this.trips.findAndCount({
-      relations: { owner: true },
-      order: { createdAt: 'DESC' },
-      skip: query.skip,
-      take: query.limit,
-    });
+  async adminTrips(query: AdminTripsQueryDto): Promise<Paginated<Trip>> {
+    const qb = this.trips.createQueryBuilder('trip').leftJoinAndSelect('trip.owner', 'owner').orderBy('trip.createdAt', 'DESC').skip(query.skip).take(query.limit);
+    if (query.visibility) qb.andWhere('trip.visibility = :visibility', { visibility: query.visibility });
+    const search = query.search?.trim();
+    if (search) qb.andWhere(new Brackets((w) => w
+      .where('trip.name LIKE :q', { q: `%${search}%` })
+      .orWhere('trip.city LIKE :q')
+      .orWhere("CONCAT(owner.firstName, ' ', owner.lastName) LIKE :q")
+      .orWhere('owner.email LIKE :q')));
+    const [items, total] = await qb.getManyAndCount();
     return new Paginated(items, total, query.page, query.limit);
   }
 

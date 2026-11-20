@@ -10,8 +10,10 @@ import { ActivityDetailsDto } from '../trips/dto/activity.dto';
 import { TripActivity } from '../trips/entities/trip-activity.entity';
 import { Trip } from '../trips/entities/trip.entity';
 import { TripMember } from '../trips/entities/trip-member.entity';
-import { TripMemberRole } from '../trips/trip.enums';
+import { ActivityKind, TripMemberRole } from '../trips/trip.enums';
 import { validateActivityDetails } from '../trips/services/activity-validation';
+import { normalizeTime } from '../trips/trip.utils';
+import { assertNoOverlap } from '../trips/services/activity-overlap';
 import {
   CreateOrganizationProgramDto,
   UpdateOrganizationProgramDto,
@@ -23,6 +25,15 @@ import {
 import { User, UserRole } from '../users/entities/user.entity';
 import { Media, MediaType } from '../media/entities/media.entity';
 import { MediaService } from '../media/media.service';
+import { PlacesService } from '../places/places.service';
+
+/** Program stops further than this from the trip's city are treated as a different destination. */
+const MAX_PROGRAM_DISTANCE_KM = 150;
+function distanceKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const rad = (d: number) => (d * Math.PI) / 180;
+  const a = Math.sin(rad(lat2 - lat1) / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lng2 - lng1) / 2) ** 2;
+  return 2 * 6371 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
 
 @Injectable()
 export class OrganizationsService {
@@ -34,6 +45,7 @@ export class OrganizationsService {
     @InjectRepository(User) private readonly users: Repository<User>,
     @InjectRepository(Media) private readonly media: Repository<Media>,
     private readonly mediaService: MediaService,
+    private readonly places: PlacesService,
     private readonly dataSource: DataSource,
   ) {}
 
@@ -191,10 +203,22 @@ export class OrganizationsService {
       program.programType === OrganizationProgramType.ACTIVITY
         ? [program.content as Record<string, unknown>]
         : (program.content as Record<string, unknown>[]);
+    // Older programs may have impossible times (e.g. 22:00–12:00); say so plainly instead of a raw validation error.
+    const broken = entries.find((e) => {
+      const stop = e as { startTime?: string; endTime?: string };
+      return !!stop.startTime && !!stop.endTime && normalizeTime(stop.endTime) <= normalizeTime(stop.startTime);
+    }) as { name?: string; startTime?: string; endTime?: string } | undefined;
+    if (broken && !startTime) {
+      throw new BadRequestException(
+        `This program can't be added yet: “${broken.name ?? program.title}” runs ${broken.startTime!.slice(0, 5)}–${broken.endTime!.slice(0, 5)}, ending before it starts. ${program.programType === OrganizationProgramType.ACTIVITY ? 'Pick your own start and end time, or ask' : 'Ask'} the organization to fix its times.`,
+      );
+    }
     const activities = entries.map((entry, index) => {
       const template = entry as unknown as ActivityDetailsDto;
       const input = {
         ...template,
+        // Older programs were saved without a kind; the trip planner requires one.
+        kind: template.kind ?? ActivityKind.ACTIVITY,
         dayNumber: startDay + ((template.dayNumber ?? index + 1) - 1),
         ...(program.programType === OrganizationProgramType.ACTIVITY && startTime
           ? { startTime }
@@ -209,12 +233,61 @@ export class OrganizationsService {
       validateActivityDetails(activity, trip.durationDays);
       return activity;
     });
+    await this.locateStops(activities, program, trip);
+    // Each stop must fit around what is already planned, and around the other stops being added.
+    for (const [index, activity] of activities.entries()) {
+      await assertNoOverlap(this.dataSource.manager, targetTripId, activity, { extra: activities.slice(0, index) });
+    }
     const saved = await this.dataSource.transaction(async (em) => {
       const created = await em.save(activities);
       await em.increment(OrganizationProgram, { id: program.id }, 'useCount', 1);
       return created;
     });
     return saved;
+  }
+
+  /** Every program on the platform, drafts included, for admin moderation. */
+  async adminPrograms() {
+    const programs = await this.programs.find({ relations: { organization: true }, order: { createdAt: 'DESC' } });
+    return this.withImages(programs);
+  }
+
+  async adminSetPublished(id: number, isPublished: boolean) {
+    const program = await this.programs.findOne({ where: { id } });
+    if (!program) throw new NotFoundException(`Program #${id} not found`);
+    program.isPublished = isPublished;
+    return this.programs.save(program);
+  }
+
+  async adminRemove(id: number) {
+    const program = await this.programs.findOne({ where: { id } });
+    if (!program) throw new NotFoundException(`Program #${id} not found`);
+    await this.programs.remove(program);
+    await this.mediaService.removeByEntity(MediaType.PROGRAM, id);
+  }
+
+  /**
+   * Program stops are typed by organizations as plain place names. Before they join a trip, each
+   * stop without coordinates is looked up (name + program destination) so it shows on the map,
+   * and a program whose stops are far from the trip's city is refused.
+   */
+  private async locateStops(activities: TripActivity[], program: OrganizationProgram, trip: Trip) {
+    for (const activity of activities) {
+      if (activity.placeLatitude != null && activity.placeLongitude != null) continue;
+      const q = [activity.placeName || activity.name, program.destination].filter(Boolean).join(', ');
+      try {
+        const [hit] = await this.places.searchPlaces({ q, limit: 1, ...(trip.cityLatitude != null && trip.cityLongitude != null ? { lat: trip.cityLatitude, lng: trip.cityLongitude } : {}) } as never);
+        if (hit) Object.assign(activity, { placeId: hit.placeId, placeLatitude: hit.latitude, placeLongitude: hit.longitude, placeName: activity.placeName || hit.name });
+      } catch {
+        // Places unavailable: the stop is still added, just without a map pin.
+      }
+    }
+    if (trip.cityLatitude == null || trip.cityLongitude == null) return;
+    const far = activities.find((a) => a.placeLatitude != null && a.placeLongitude != null && distanceKm(trip.cityLatitude!, trip.cityLongitude!, a.placeLatitude, a.placeLongitude) > MAX_PROGRAM_DISTANCE_KM);
+    if (far) {
+      const km = Math.round(distanceKm(trip.cityLatitude, trip.cityLongitude, far.placeLatitude!, far.placeLongitude!));
+      throw new BadRequestException(`This program takes place in ${program.destination || far.placeName || 'another area'}, about ${km.toLocaleString('en')} km from your trip to ${trip.city ?? 'its destination'}. Choose a program near your trip.`);
+    }
   }
 
   async analytics(organizationId: number) {
@@ -246,11 +319,25 @@ export class OrganizationsService {
     const images = await Promise.all(programs.map((program) => this.programImages(program.id, program.coverImageId)));
     return programs.map((program, index) => ({ ...program, images: images[index] }));
   }
+  /** Every stop has to end after it starts on its day, or it could never be added to a trip. */
+  private assertStopTimes(stops: { name?: string; startTime?: string; endTime?: string }[]) {
+    const bad = stops.find((s) => s.startTime && s.endTime && normalizeTime(s.endTime) <= normalizeTime(s.startTime));
+    if (bad) {
+      throw new BadRequestException(
+        `“${bad.name ?? 'A stop'}” runs ${bad.startTime!.slice(0, 5)}–${bad.endTime!.slice(0, 5)}: it must end after it starts, on the same day.`,
+      );
+    }
+  }
+
   private content(dto: CreateOrganizationProgramDto) {
-    if (dto.programType === OrganizationProgramType.ACTIVITY && dto.activity)
+    if (dto.programType === OrganizationProgramType.ACTIVITY && dto.activity) {
+      this.assertStopTimes([dto.activity]);
       return dto.activity as unknown as Record<string, unknown>;
-    if (dto.programType === OrganizationProgramType.TRIP && dto.itinerary?.length)
+    }
+    if (dto.programType === OrganizationProgramType.TRIP && dto.itinerary?.length) {
+      this.assertStopTimes(dto.itinerary);
       return dto.itinerary as unknown as Record<string, unknown>[];
+    }
     throw new BadRequestException(
       dto.programType === OrganizationProgramType.ACTIVITY
         ? 'activity is required for an activity program'

@@ -51,6 +51,7 @@ export class TripExpensesService {
 
   async create(tripId: number, userId: number, dto: CreateExpenseDto): Promise<TripExpense> {
     await this.assertPayerIsMember(tripId, dto.paidById);
+    this.assertDateFits(await this.getTrip(tripId), dto.date);
     const saved = await this.expenses.save(
       this.expenses.create({
         ...dto,
@@ -69,6 +70,7 @@ export class TripExpensesService {
       if (dto[key] === null) throw new BadRequestException(`${key} cannot be empty`);
     }
     await this.assertPayerIsMember(tripId, dto.paidById);
+    if (dto.date !== undefined) this.assertDateFits(await this.getTrip(tripId), dto.date);
     delete expense.paidBy; // let paidById decide
     Object.assign(expense, dto);
     await this.expenses.save(expense);
@@ -86,11 +88,18 @@ export class TripExpensesService {
    */
   async summary(tripId: number): Promise<ExpenseSummaryDto> {
     const trip = await this.getTrip(tripId);
-    const [expenses, activities] = await Promise.all([
+    const [all, activities] = await Promise.all([
       this.findAll(tripId),
       this.activities.find({ where: { tripId }, select: { id: true, expense: true } }),
     ]);
 
+    // Amounts are never converted: only expenses in the trip's currency (or with none set) are
+    // added to the totals; the rest are reported per currency in otherCurrencies.
+    const tripCurrency = trip.currency ?? 'EUR';
+    const inTripCurrency = (e: TripExpense) => !e.currency || e.currency.toUpperCase() === tripCurrency;
+    const foreign = new Map<string, number>();
+    for (const e of all) if (!inTripCurrency(e)) foreign.set(e.currency!.toUpperCase(), (foreign.get(e.currency!.toUpperCase()) ?? 0) + Number(e.amount));
+    const expenses = all.filter(inTripCurrency);
     const activitiesTotal = roundMoney(activities.reduce((s, a) => s + Number(a.expense), 0));
     const expensesTotal = roundMoney(expenses.reduce((s, e) => s + Number(e.amount), 0));
     const total = roundMoney(activitiesTotal + expensesTotal);
@@ -127,7 +136,9 @@ export class TripExpensesService {
         name: row.name,
         total: roundMoney(row.total),
       })),
-      currencies: [...new Set(expenses.map((e) => e.currency).filter((c): c is string => !!c))],
+      currencies: [...new Set(all.map((e) => e.currency).filter((c): c is string => !!c))],
+      currency: tripCurrency,
+      otherCurrencies: [...foreign].map(([currency, total]) => ({ currency, total: roundMoney(total) })),
     };
   }
 
@@ -175,6 +186,11 @@ export class TripExpensesService {
       if (amount === undefined) return; // hotel chosen, price not known yet
 
       const title = `Hotel: ${hotel.name}`.slice(0, 150);
+      // Priced per night with nights taken from the trip: recalculated when the trip dates change.
+      const pricing = {
+        pricePerNight: dto.totalPrice === undefined && dto.pricePerNight !== undefined ? dto.pricePerNight : null,
+        autoNights: dto.totalPrice === undefined && dto.pricePerNight !== undefined && dto.nights === undefined,
+      };
       const notes =
         dto.totalPrice === undefined ? `${nights} night(s) × ${dto.pricePerNight}` : null;
       const existing = await em.findOne(TripExpense, { where: { tripId, isHotelStay: true } });
@@ -187,6 +203,8 @@ export class TripExpensesService {
             amount: roundMoney(amount),
             currency: dto.currency ?? existing.currency,
             notes,
+            ...pricing,
+            date: trip.startDate,
             ...(dto.paidById !== undefined ? { paidById: dto.paidById } : {}),
           },
         );
@@ -203,6 +221,7 @@ export class TripExpensesService {
             paidById: dto.paidById ?? null,
             createdById: userId,
             isHotelStay: true,
+            ...pricing,
           }),
         );
       }
@@ -234,6 +253,13 @@ export class TripExpensesService {
     const trip = await this.trips.findOne({ where: { id: tripId } });
     if (!trip) throw new NotFoundException(`Trip #${tripId} not found`);
     return trip;
+  }
+
+  /** Bookings paid before the trip are normal; an expense dated after the trip ended is a mistake. */
+  private assertDateFits(trip: Trip, date?: string | null): void {
+    if (date && date > trip.endDate) {
+      throw new BadRequestException(`An expense can't be dated after the trip ends (${trip.endDate}). Expenses paid before the trip are fine.`);
+    }
   }
 
   private async assertPayerIsMember(tripId: number, paidById?: number | null): Promise<void> {

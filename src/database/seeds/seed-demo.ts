@@ -6,7 +6,12 @@
  * All demo accounts use the password from DEMO_PASSWORD, or `DemoPass123!` by default.
  */
 import * as bcrypt from 'bcryptjs';
-import { createHash } from 'crypto';
+import { createHash, randomUUID } from 'crypto';
+import { readFileSync } from 'fs';
+import { mkdir, unlink, writeFile } from 'fs/promises';
+import { join } from 'path';
+import { Media, MediaType } from '../../modules/media/entities/media.entity';
+import { UPLOAD_DIR } from '../../modules/media/media.constants';
 import dataSource from '../data-source';
 import { SALT_ROUNDS } from '../../modules/users/users.service';
 import { User, UserRole } from '../../modules/users/entities/user.entity';
@@ -36,6 +41,37 @@ type DemoTrip = Omit<Partial<Trip>, 'ownerId'> & {
   country: string;
   visibility: TripVisibility;
 };
+
+/**
+ * Real, specific photos per destination (landmarks, streets, food), reviewed by hand. Credits and
+ * licences for every photo are in seed-photos.json (Wikimedia Commons CC licences, Unsplash License).
+ * Each trip gets PHOTOS_PER_TRIP of its city's photos, starting at a different one per trip, so trips
+ * in the same city look different; the first is the cover.
+ */
+type SeedPhoto = { subject: string; url: string; source: string; author: string; license: string };
+const CITY_PHOTOS: Record<string, SeedPhoto[]> = JSON.parse(readFileSync(join(__dirname, 'seed-photos.json'), 'utf8'));
+const PHOTOS_PER_TRIP = 2;
+const SEED_PHOTO_PREFIX = 'seed-photo-';
+const photoKey = (photo: SeedPhoto) => `${SEED_PHOTO_PREFIX}${createHash('sha1').update(photo.url).digest('hex').slice(0, 16)}.jpg`;
+const photosForTrip = (city: string, tripIndex: number): SeedPhoto[] => {
+  const pool = CITY_PHOTOS[city] ?? [];
+  const count = Math.min(PHOTOS_PER_TRIP, pool.length);
+  return Array.from({ length: count }, (_, i) => pool[(tripIndex * 3 + i) % pool.length]);
+};
+
+/** Downloads each photo at most once per run. null when offline or the photo is gone. */
+const photoCache = new Map<string, Promise<Buffer | null>>();
+function downloadPhoto(url: string): Promise<Buffer | null> {
+  if (!photoCache.has(url)) {
+    // Wikimedia sometimes drops a connection mid-download, so each photo gets up to 3 tries.
+    const attempt = (left: number): Promise<Buffer | null> =>
+      fetch(url, { headers: { 'User-Agent': 'GoCity demo seed (local development)' }, signal: AbortSignal.timeout(30_000) })
+        .then(async (res) => (res.ok ? Buffer.from(await res.arrayBuffer()) : null))
+        .catch(() => (left > 1 ? new Promise((r) => setTimeout(r, 1500)).then(() => attempt(left - 1)) : null));
+    photoCache.set(url, attempt(3));
+  }
+  return photoCache.get(url)!;
+}
 
 const seedCode = (prefix: string, ownerId: number, name: string) =>
   `${prefix}${createHash('sha256').update(`${ownerId}:${name}`).digest('hex').slice(0, 14)}`;
@@ -148,10 +184,40 @@ async function seedDemo() {
   try {
     const password = process.env.DEMO_PASSWORD ?? 'DemoPass123!';
     if (password.length < 8) throw new Error('DEMO_PASSWORD must be at least 8 characters');
-    const [userRepo, tripRepo, memberRepo, activityRepo, expenseRepo, tipRepo] = [
+    const [userRepo, tripRepo, memberRepo, activityRepo, expenseRepo, tipRepo, mediaRepo] = [
       dataSource.getRepository(User), dataSource.getRepository(Trip), dataSource.getRepository(TripMember),
       dataSource.getRepository(TripActivity), dataSource.getRepository(TripExpense), dataSource.getRepository(TripTip),
+      dataSource.getRepository(Media),
     ];
+    await mkdir(UPLOAD_DIR, { recursive: true });
+    let photosAdded = 0;
+    let photosMissing = 0;
+    /** Gives the trip its own set of city photos (skipped when it already has exactly that set). */
+    const seedPhotos = async (trip: Trip, ownerId: number, city: string, tripIndex: number) => {
+      const wanted = photosForTrip(city, tripIndex);
+      const existing = await mediaRepo.find({ where: { type: MediaType.TRIP, entityId: trip.id } });
+      const seeded = existing.filter((m) => m.originalName.startsWith(SEED_PHOTO_PREFIX));
+      const wantedKeys = wanted.map(photoKey);
+      if (seeded.length === wantedKeys.length && seeded.every((m) => wantedKeys.includes(m.originalName))) return;
+      // Replace only photos this script added; anything a user uploaded stays.
+      for (const old of seeded) {
+        await mediaRepo.delete(old.id);
+        await unlink(join(UPLOAD_DIR, old.filename)).catch(() => undefined);
+      }
+      const saved: Media[] = [];
+      for (const [position, photo] of wanted.entries()) {
+        const buffer = await downloadPhoto(photo.url);
+        if (!buffer) { photosMissing++; continue; }
+        const filename = `${randomUUID()}.jpg`;
+        await writeFile(join(UPLOAD_DIR, filename), buffer);
+        saved.push(await mediaRepo.save(mediaRepo.create({
+          filename, originalName: photoKey(photo), mimeType: 'image/jpeg', size: buffer.length,
+          type: MediaType.TRIP, ownerId, entityId: trip.id, position: existing.length - seeded.length + position,
+        })));
+        photosAdded++;
+      }
+      if (saved[0]) await tripRepo.update(trip.id, { coverMediaId: saved[0].id });
+    };
     const saveMembership = async (tripId: number, userId: number, role: TripMemberRole) => {
       const existing = await memberRepo.findOne({ where: { tripId, userId } });
       return memberRepo.save(existing ? Object.assign(existing, { role }) : memberRepo.create({ tripId, userId, role }));
@@ -169,7 +235,7 @@ async function seedDemo() {
       accounts.set(email, await userRepo.save(account));
     }
 
-    for (const input of trips) {
+    for (const [tripIndex, input] of trips.entries()) {
       const owner = accounts.get(input.ownerEmail)!;
       const { ownerEmail, ...values } = input;
       let trip = await tripRepo.findOne({ where: { ownerId: owner.id, name: input.name } });
@@ -184,6 +250,7 @@ async function seedDemo() {
       trip = await tripRepo.save(trip);
 
       await saveMembership(trip.id, owner.id, TripMemberRole.OWNER);
+      await seedPhotos(trip, owner.id, input.city, tripIndex);
       if (input.name === 'Lisbon after the rain') {
         const noah = accounts.get('noah@example.test')!;
         await saveMembership(trip.id, noah.id, TripMemberRole.EDITOR);
@@ -204,6 +271,7 @@ async function seedDemo() {
     }
 
     console.log(`Seeded ${accounts.size} demo accounts and ${trips.length} trips.`);
+    console.log(`Trip photos: ${photosAdded} added${photosMissing ? `, ${photosMissing} could not be downloaded (offline?)` : ''}.`);
     console.log(`Demo password: ${password}`);
     console.log('Sign in as maya@example.test to see Lisbon recommendations in the For you feed.');
   } finally {

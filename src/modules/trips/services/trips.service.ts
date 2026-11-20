@@ -7,6 +7,7 @@ import {
   In,
   LessThan,
   LessThanOrEqual,
+  MoreThan,
   Like,
   MoreThanOrEqual,
   Repository,
@@ -267,7 +268,8 @@ export class TripsService {
       throw new BadRequestException('Pick the destination city from the search (cityPlaceId)');
     }
     Object.assign(trip, dto, await this.resolveCity(dto));
-    assertValidDateRange(trip.startDate, trip.endDate);
+    // Only re-check the date rules when the dates change, so older trips stay editable.
+    if (dto.startDate !== undefined || dto.endDate !== undefined) assertValidDateRange(trip.startDate, trip.endDate);
     assertCoordinatePair(trip.hotelLatitude, trip.hotelLongitude, 'hotel');
 
     if (dto.startDate !== undefined || dto.endDate !== undefined) {
@@ -277,8 +279,15 @@ export class TripsService {
           `With these dates the trip is ${trip.durationDays} day(s) long, but something is planned on day ${lastDay}. Move or delete it first.`,
         );
       }
+      const lateExpense = await this.tripExpenses.findOne({ where: { tripId, isHotelStay: false, date: MoreThan(trip.endDate) }, order: { date: 'DESC' } });
+      if (lateExpense) {
+        throw new BadRequestException(
+          `The expense “${lateExpense.title}” is dated ${lateExpense.date}, after the new end date. Change its date or delete it first.`,
+        );
+      }
     }
     await this.trips.save(trip);
+    if (dto.startDate !== undefined || dto.endDate !== undefined) await this.syncHotelStay(trip);
     return this.findOne(tripId, myRole);
   }
 
@@ -437,6 +446,7 @@ export class TripsService {
     const source = await this.access.assertCanView(sourceTripId, viewer, dto.shareCode);
     const startDate = dto.startDate ?? source.startDate;
     const endDate = addDays(startDate, source.durationDays - 1);
+    assertValidDateRange(startDate, endDate);
     const [activities, inviteCode] = await Promise.all([
       this.activities.find({ where: { tripId: source.id } }),
       this.uniqueCode('inviteCode'),
@@ -450,6 +460,7 @@ export class TripsService {
           endDate,
           travelersCount: source.travelersCount,
           budgetPerPerson: source.budgetPerPerson,
+          currency: source.currency,
           hotelName: source.hotelName,
           hotelLatitude: source.hotelLatitude,
           hotelLongitude: source.hotelLongitude,
@@ -483,6 +494,8 @@ export class TripsService {
       }
       return trip.id;
     });
+    // Photos come along so the copy looks like the trip it came from (files are duplicated).
+    await this.gallery.copyGallery(source, tripId, viewer.id);
     return this.findOne(tripId, TripMemberRole.OWNER);
   }
 
@@ -668,6 +681,19 @@ export class TripsService {
     throw new Error(`Could not generate a unique ${field}`);
   }
 
+  /** The hotel stay is dated on day 1; if priced per night from the trip dates, its total follows them. */
+  private async syncHotelStay(trip: Trip): Promise<void> {
+    const stay = await this.tripExpenses.findOne({ where: { tripId: trip.id, isHotelStay: true } });
+    if (!stay) return;
+    const changes: Partial<TripExpense> = { date: trip.startDate };
+    if (stay.autoNights && stay.pricePerNight != null) {
+      const nights = Math.max(trip.durationDays - 1, 1);
+      changes.amount = roundMoney(stay.pricePerNight * nights);
+      changes.notes = `${nights} night(s) × ${stay.pricePerNight}`;
+    }
+    await this.tripExpenses.update({ id: stay.id }, changes);
+  }
+
   /** Highest day used by an activity or an open idea (0 if none). */
   private async lastPlannedDay(tripId: number): Promise<number> {
     const [activityMax, ideaMax] = await Promise.all([
@@ -740,19 +766,22 @@ export class TripsService {
         .where({ tripId: In(ids) })
         .groupBy('a.tripId')
         .getRawMany<{ tripId: number; total: string }>(),
+      // Only expenses in the trip's currency (or with none) count; amounts are never converted.
       this.tripExpenses
         .createQueryBuilder('x')
         .select('x.tripId', 'tripId')
+        .addSelect('x.currency', 'currency')
         .addSelect('COALESCE(SUM(x.amount), 0)', 'total')
         .where({ tripId: In(ids) })
-        .groupBy('x.tripId')
-        .getRawMany<{ tripId: number; total: string }>(),
+        .groupBy('x.tripId, x.currency')
+        .getRawMany<{ tripId: number; currency?: string | null; total: string }>(),
     ]);
     const sumFor = (rows: { tripId: number; total: string }[], id: number) =>
       Number(rows.find((r) => Number(r.tripId) === id)?.total ?? 0);
     for (const trip of trips) {
       trip.memberCount = Number(counts.find((c) => Number(c.tripId) === trip.id)?.count ?? 0);
-      trip.totalExpenses = roundMoney(sumFor(expenses, trip.id) + sumFor(listed, trip.id));
+      const inTripCurrency = listed.filter((r) => !r.currency || r.currency.toUpperCase() === (trip.currency ?? 'EUR'));
+      trip.totalExpenses = roundMoney(sumFor(expenses, trip.id) + sumFor(inTripCurrency, trip.id));
       trip.totalExpensesPerPerson = roundMoney(
         trip.totalExpenses / Math.max(trip.travelersCount ?? 1, 1),
       );

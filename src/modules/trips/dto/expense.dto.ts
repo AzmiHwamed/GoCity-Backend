@@ -171,4 +171,11 @@ export class ExpenseSummaryDto {
   byPayer: PayerTotalDto[];
   @ApiProperty({ type: [String], example: ['EUR'], description: 'Currencies used (not converted)' })
   currencies: string[];
+  @ApiProperty({ example: 'EUR', description: "The trip's currency: every total above is in it" })
+  currency: string;
+  @ApiProperty({
+    example: [{ currency: 'USD', total: 20 }],
+    description: 'Expenses in other currencies, kept out of the totals because they are not converted',
+  })
+  otherCurrencies: { currency: string; total: number }[];
 }

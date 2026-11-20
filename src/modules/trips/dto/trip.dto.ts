@@ -10,6 +10,7 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
+import { Transform } from 'class-transformer';
 import { DATE_REGEX } from '../trip.utils';
 
 export class CreateTripDto {
@@ -39,6 +40,12 @@ export class CreateTripDto {
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
   budgetPerPerson?: number | null;
+
+  @ApiPropertyOptional({ example: 'EUR', default: 'EUR', description: 'Currency of the budget, activity costs and totals' })
+  @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toUpperCase() : value))
+  @Matches(/^[A-Z]{3}$/, { message: 'currency must be a 3-letter code such as EUR' })
+  currency?: string;
 
   @ApiPropertyOptional({ example: 'Hotel Avenida' })
   @IsOptional()

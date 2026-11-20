@@ -1,5 +1,5 @@
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
-import { BadRequestException, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import * as bcrypt from 'bcryptjs';
@@ -33,7 +33,7 @@ describe('AuthService', () => {
     create: jest.fn(async () => user),
   };
   const mailService = { sendPasswordResetCode: jest.fn(), sendEmailVerificationCode: jest.fn() };
-  const legal = { accept: jest.fn() };
+  const legal = { accept: jest.fn(), status: jest.fn().mockResolvedValue({ needsAcceptance: false }) };
   const config = {
     getOrThrow: () => ({
       jwtSecret: 'x'.repeat(32),
@@ -89,8 +89,8 @@ describe('AuthService', () => {
       expect(legal.accept).toHaveBeenCalledWith(user.id);
     });
 
-    it('still registers older clients that do not send acceptTerms', async () => {
-      await service.register(input);
+    it('does not record acceptance without the flag (RegisterDto rejects that request first)', async () => {
+      await service.register({ ...input, acceptTerms: false } as never);
       expect(usersService.create).toHaveBeenCalled();
       expect(legal.accept).not.toHaveBeenCalled();
     });
@@ -114,6 +114,18 @@ describe('AuthService', () => {
       });
       const res = await service.login({ email: user.email, password: 'Right1234' });
       expect(res).toMatchObject({ accessToken: 'jwt-token', tokenType: 'Bearer', user });
+    });
+
+    it('refuses sign-in until the current terms are accepted', async () => {
+      usersService.findByEmailWithPassword.mockResolvedValue({ ...user, password: await bcrypt.hash('Right1234', 4) });
+      legal.status.mockResolvedValueOnce({ needsAcceptance: true });
+      await expect(service.login({ email: user.email, password: 'Right1234' })).rejects.toBeInstanceOf(ForbiddenException);
+    });
+
+    it('records acceptance when the user ticks the box', async () => {
+      usersService.findByEmailWithPassword.mockResolvedValue({ ...user, password: await bcrypt.hash('Right1234', 4) });
+      await service.login({ email: user.email, password: 'Right1234', acceptTerms: true });
+      expect(legal.accept).toHaveBeenCalledWith(user.id);
     });
   });
 

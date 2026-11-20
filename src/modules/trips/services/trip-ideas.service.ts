@@ -17,6 +17,7 @@ import { Trip } from '../entities/trip.entity';
 import { ActivityKind, IdeaStatus, TripMemberRole, VoteValue } from '../trip.enums';
 import { decideIdea } from '../trip.utils';
 import { assertHasLocation, validateActivityDetails } from './activity-validation';
+import { assertNoOverlap } from './activity-overlap';
 
 @Injectable()
 export class TripIdeasService {
@@ -44,7 +45,7 @@ export class TripIdeasService {
     });
     validateActivityDetails(idea, trip.durationDays);
     assertHasLocation(idea);
-    await this.assertNoScheduledConflict(tripId, idea);
+    await assertNoOverlap(this.activities, tripId, idea);
     const saved = await this.ideas.save(idea);
 
     await this.votes.save(this.votes.create({ ideaId: saved.id, userId, value: VoteValue.YES }));
@@ -88,7 +89,12 @@ export class TripIdeasService {
     }
 
     await this.evaluate(ideaId);
-    return this.findOne(tripId, ideaId, userId);
+    const after = await this.findOne(tripId, ideaId, userId);
+    // A majority was reached but the slot is now taken: tell the voter instead of silently waiting.
+    if (after.status === IdeaStatus.OPEN && decideIdea(after.yesCount ?? 0, after.noCount ?? 0, after.memberCount ?? 0) === 'accept') {
+      await assertNoOverlap(this.activities, tripId, after);
+    }
+    return after;
   }
 
   /** The proposer or the trip owner can withdraw an idea while it's open. */
@@ -146,6 +152,13 @@ export class TripIdeasService {
 
   /** Copies the idea into a new activity. Guarded so two last votes can't create two. */
   private async accept(idea: TripIdea): Promise<void> {
+    // The slot may have been filled since the idea was proposed: then the idea stays open and the
+    // vote that tipped it is answered with the conflict (see vote()).
+    try {
+      await assertNoOverlap(this.activities, idea.tripId, idea);
+    } catch {
+      return;
+    }
     await this.dataSource.transaction(async (em) => {
       const claimed = await em.update(
         TripIdea,
@@ -167,21 +180,6 @@ export class TripIdeasService {
     return new Set(members.map((m) => m.userId));
   }
 
-  /** A suggestion cannot take a slot that is already in the confirmed itinerary. */
-  private async assertNoScheduledConflict(tripId: number, candidate: Pick<TripIdea, 'dayNumber' | 'startTime' | 'endTime'>): Promise<void> {
-    const scheduled = await this.activities.find({
-      where: { tripId, dayNumber: candidate.dayNumber },
-      order: { startTime: 'ASC' },
-    });
-    const conflict = scheduled.find((activity) =>
-      candidate.startTime < activity.endTime && candidate.endTime > activity.startTime,
-    );
-    if (conflict) {
-      throw new BadRequestException(
-        `This overlaps with “${conflict.name}” (${conflict.startTime.slice(0, 5)}–${conflict.endTime.slice(0, 5)}). Choose another time.`,
-      );
-    }
-  }
 
   private withCounts(idea: TripIdea, memberIds: Set<number>, userId: number): TripIdea {
     const { yes, no } = countVotes(idea.votes ?? [], memberIds);

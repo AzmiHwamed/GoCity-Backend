@@ -9,8 +9,8 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { randomUUID } from 'crypto';
-import { mkdir, unlink, writeFile } from 'fs/promises';
-import { basename, join } from 'path';
+import { copyFile, mkdir, unlink, writeFile } from 'fs/promises';
+import { basename, extname, join } from 'path';
 import { FindOptionsWhere, Repository } from 'typeorm';
 import { Paginated } from '../../common/dto/paginated-response.dto';
 import { AuthUser } from '../auth/interfaces/auth-user.interface';
@@ -151,6 +151,21 @@ export class MediaService {
   }
 
   /** Deletes every file attached to a record, e.g. all images of a deleted trip. */
+  /** Duplicates a stored file under a new name for another record (e.g. a copied trip's gallery). */
+  async duplicate(source: Media, overrides: Pick<Media, 'ownerId' | 'entityId' | 'position'>): Promise<Media> {
+    const filename = `${randomUUID()}${extname(source.filename)}`;
+    await mkdir(this.uploadDir, { recursive: true });
+    await copyFile(join(this.uploadDir, source.filename), join(this.uploadDir, filename));
+    try {
+      return await this.mediaRepository.save(
+        this.mediaRepository.create({ filename, originalName: source.originalName, mimeType: source.mimeType, size: source.size, type: source.type, ...overrides }),
+      );
+    } catch (err) {
+      await this.deleteFile(filename); // don't leave orphan files behind
+      throw err;
+    }
+  }
+
   async removeByEntity(type: MediaType, entityId: number): Promise<void> {
     const items = await this.mediaRepository.find({ where: { type, entityId } });
     if (!items.length) return;

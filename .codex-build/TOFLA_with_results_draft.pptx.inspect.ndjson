@@ -1,0 +1,369 @@
+{"kind":"deck","id":"pr/47fxwj","name":"Deck"}
+{"kind":"layout","id":"ly/72dcfat8","editable":false,"name":"Master","type":"master"}
+{"kind":"layout","id":"ly/ob2xsvql","editable":false,"name":"Title Slide","type":"title","placeholders":[{"name":"title","type":"title"},{"name":"subtitle","type":"subtitle"}]}
+{"kind":"layout","id":"ly/zi10vexo","editable":false,"name":"Section Header","type":"sectionHeader","placeholders":[{"name":"title","type":"title"}]}
+{"kind":"layout","id":"ly/3ipgf6xo","editable":false,"name":"Title and Body","type":"tx","placeholders":[{"name":"title","type":"title"},{"name":"body","type":"body"}]}
+{"kind":"layout","id":"ly/n658bedg","editable":false,"name":"Title and Two Column","type":"twoColTx","placeholders":[{"name":"title","type":"title"},{"name":"Left column","type":"body"},{"name":"Right column","type":"body"}]}
+{"kind":"layout","id":"ly/on2tc7i5","editable":false,"name":"Title and One Column","type":"tx","placeholders":[{"name":"title","type":"title"},{"name":"body","type":"body"}]}
+{"kind":"layout","id":"ly/feh0f2x4","editable":false,"name":"Blank","type":"blank"}
+{"kind":"slide","id":"sl/dq737n","slideIndex":0,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Slide 1","textShapes":0,"backgroundColor":"rgba(255,255,255,1)"}
+{"kind":"image","id":"im/v6d4vq5k","slideIndex":0,"position":{"left":0,"top":0,"width":1280,"height":720},"fit":"cover","name":"","alt":"slide-01.png"}
+{"kind":"notes","id":"nt/dq737n","slideIndex":0,"text":""}
+{"kind":"slide","id":"sl/673w5i","slideIndex":1,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Slide 2","textShapes":0,"backgroundColor":"rgba(255,255,255,1)"}
+{"kind":"image","id":"im/u143i54r","slideIndex":1,"position":{"left":0,"top":0,"width":1280,"height":720},"fit":"cover","name":"","alt":"slide-02.png"}
+{"kind":"notes","id":"nt/673w5i","slideIndex":1,"text":""}
+{"kind":"slide","id":"sl/y5vsga","slideIndex":2,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Slide 3","textShapes":0,"backgroundColor":"rgba(255,255,255,1)"}
+{"kind":"image","id":"im/4jypon61","slideIndex":2,"position":{"left":0,"top":0,"width":1280,"height":720},"fit":"cover","name":"","alt":"slide-03.png"}
+{"kind":"notes","id":"nt/y5vsga","slideIndex":2,"text":""}
+{"kind":"slide","id":"sl/pukbup","slideIndex":3,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Slide 4","textShapes":0,"backgroundColor":"rgba(255,255,255,1)"}
+{"kind":"image","id":"im/a90na18r","slideIndex":3,"position":{"left":0,"top":0,"width":1280,"height":720},"fit":"cover","name":"","alt":"slide-04.png"}
+{"kind":"notes","id":"nt/pukbup","slideIndex":3,"text":""}
+{"kind":"slide","id":"sl/8mlr0l","slideIndex":4,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Slide 5","textShapes":0,"backgroundColor":"rgba(255,255,255,1)"}
+{"kind":"image","id":"im/krutcrqx","slideIndex":4,"position":{"left":0,"top":0,"width":1280,"height":720},"fit":"cover","name":"","alt":"slide-05.png"}
+{"kind":"notes","id":"nt/8mlr0l","slideIndex":4,"text":""}
+{"kind":"slide","id":"sl/8y09mp","slideIndex":5,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Slide 6","textShapes":0,"backgroundColor":"rgba(255,255,255,1)"}
+{"kind":"image","id":"im/cvy50beh","slideIndex":5,"position":{"left":0,"top":0,"width":1280,"height":720},"fit":"cover","name":"","alt":"slide-06.png"}
+{"kind":"notes","id":"nt/8y09mp","slideIndex":5,"text":""}
+{"kind":"slide","id":"sl/p80h04","slideIndex":6,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Slide 7","textShapes":0,"backgroundColor":"rgba(255,255,255,1)"}
+{"kind":"image","id":"im/bylgri9s","slideIndex":6,"position":{"left":0,"top":0,"width":1280,"height":720},"fit":"cover","name":"","alt":"slide-07.png"}
+{"kind":"notes","id":"nt/p80h04","slideIndex":6,"text":""}
+{"kind":"slide","id":"sl/6kmvf3","slideIndex":7,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Slide 8","textShapes":0,"backgroundColor":"rgba(255,255,255,1)"}
+{"kind":"image","id":"im/uh43i9wn","slideIndex":7,"position":{"left":0,"top":0,"width":1280,"height":720},"fit":"cover","name":"","alt":"slide-08.png"}
+{"kind":"notes","id":"nt/6kmvf3","slideIndex":7,"text":""}
+{"kind":"slide","id":"sl/b68bkf","slideIndex":8,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Slide 9","textShapes":0,"backgroundColor":"rgba(255,255,255,1)"}
+{"kind":"image","id":"im/6d8rqd83","slideIndex":8,"position":{"left":0,"top":0,"width":1280,"height":720},"fit":"cover","name":"","alt":"slide-09.png"}
+{"kind":"notes","id":"nt/b68bkf","slideIndex":8,"text":""}
+{"kind":"slide","id":"sl/ekaoq0","slideIndex":9,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Slide 10","textShapes":0,"backgroundColor":"rgba(255,255,255,1)"}
+{"kind":"image","id":"im/gnqtozql","slideIndex":9,"position":{"left":0,"top":0,"width":1280,"height":720},"fit":"cover","name":"","alt":"slide-10.png"}
+{"kind":"notes","id":"nt/ekaoq0","slideIndex":9,"text":""}
+{"kind":"slide","id":"sl/vmawhb","slideIndex":10,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Slide 11","textShapes":0,"backgroundColor":"rgba(255,255,255,1)"}
+{"kind":"image","id":"im/2xoraxcb","slideIndex":10,"position":{"left":0,"top":0,"width":1280,"height":720},"fit":"cover","name":"","alt":"slide-11.png"}
+{"kind":"notes","id":"nt/vmawhb","slideIndex":10,"text":""}
+{"kind":"slide","id":"sl/utphhh","slideIndex":11,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Slide 12","textShapes":0,"backgroundColor":"rgba(255,255,255,1)"}
+{"kind":"image","id":"im/8ful4vah","slideIndex":11,"position":{"left":0,"top":0,"width":1280,"height":720},"fit":"cover","name":"","alt":"slide-12.png"}
+{"kind":"notes","id":"nt/utphhh","slideIndex":11,"text":""}
+{"kind":"slide","id":"sl/g8tf59","slideIndex":12,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Slide 13","textShapes":0,"backgroundColor":"rgba(255,255,255,1)"}
+{"kind":"image","id":"im/adcfyp83","slideIndex":12,"position":{"left":0,"top":0,"width":1280,"height":720},"fit":"cover","name":"","alt":"slide-13.png"}
+{"kind":"notes","id":"nt/g8tf59","slideIndex":12,"text":""}
+{"kind":"slide","id":"sl/de4kjx","slideIndex":13,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Slide 14","textShapes":0,"backgroundColor":"rgba(255,255,255,1)"}
+{"kind":"image","id":"im/v25wba14","slideIndex":13,"position":{"left":0,"top":0,"width":1280,"height":720},"fit":"cover","name":"","alt":"slide-14.png"}
+{"kind":"notes","id":"nt/de4kjx","slideIndex":13,"text":""}
+{"kind":"slide","id":"sl/4y4ju3","slideIndex":14,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Slide 15","textShapes":0,"backgroundColor":"rgba(255,255,255,1)"}
+{"kind":"image","id":"im/o32h4ja5","slideIndex":14,"position":{"left":0,"top":0,"width":1280,"height":720},"fit":"cover","name":"","alt":"slide-15.png"}
+{"kind":"notes","id":"nt/4y4ju3","slideIndex":14,"text":""}
+{"kind":"slide","id":"sl/ertppf","slideIndex":15,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Slide 16","textShapes":0,"backgroundColor":"rgba(255,255,255,1)"}
+{"kind":"image","id":"im/g3a5cje5","slideIndex":15,"position":{"left":0,"top":0,"width":1280,"height":720},"fit":"cover","name":"","alt":"slide-16.png"}
+{"kind":"notes","id":"nt/ertppf","slideIndex":15,"text":""}
+{"kind":"slide","id":"sl/nn4jg4","slideIndex":16,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Slide 17","textShapes":0,"backgroundColor":"rgba(255,255,255,1)"}
+{"kind":"image","id":"im/8r290f6t","slideIndex":16,"position":{"left":0,"top":0,"width":1280,"height":720},"fit":"cover","name":"","alt":"slide-17.png"}
+{"kind":"notes","id":"nt/nn4jg4","slideIndex":16,"text":""}
+{"kind":"slide","id":"sl/5o6zhh","slideIndex":17,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Slide 18","textShapes":0,"backgroundColor":"rgba(255,255,255,1)"}
+{"kind":"image","id":"im/vah0rm50","slideIndex":17,"position":{"left":0,"top":0,"width":1280,"height":720},"fit":"cover","name":"","alt":"slide-18.png"}
+{"kind":"notes","id":"nt/5o6zhh","slideIndex":17,"text":""}
+{"kind":"slide","id":"sl/1xwzrw","slideIndex":18,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Slide 19","textShapes":0,"backgroundColor":"rgba(255,255,255,1)"}
+{"kind":"image","id":"im/21knyx4r","slideIndex":18,"position":{"left":0,"top":0,"width":1280,"height":720},"fit":"cover","name":"","alt":"slide-19.png"}
+{"kind":"notes","id":"nt/1xwzrw","slideIndex":18,"text":""}
+{"kind":"slide","id":"sl/0yuyjj","slideIndex":19,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Slide 20","textShapes":0,"backgroundColor":"rgba(255,255,255,1)"}
+{"kind":"image","id":"im/4b25cba5","slideIndex":19,"position":{"left":0,"top":0,"width":1280,"height":720},"fit":"cover","name":"","alt":"slide-20.png"}
+{"kind":"notes","id":"nt/0yuyjj","slideIndex":19,"text":""}
+{"kind":"slide","id":"sl/0wmofd","slideIndex":20,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Slide 21","textShapes":0,"backgroundColor":"rgba(255,255,255,1)"}
+{"kind":"image","id":"im/i1g7axsz","slideIndex":20,"position":{"left":0,"top":0,"width":1280,"height":720},"fit":"cover","name":"","alt":"slide-21.png"}
+{"kind":"notes","id":"nt/0wmofd","slideIndex":20,"text":""}
+{"kind":"slide","id":"sl/lpim1f","slideIndex":21,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Slide 22","textShapes":0,"backgroundColor":"rgba(255,255,255,1)"}
+{"kind":"image","id":"im/czqdwj6x","slideIndex":21,"position":{"left":0,"top":0,"width":1280,"height":720},"fit":"cover","name":"","alt":"slide-22.png"}
+{"kind":"notes","id":"nt/lpim1f","slideIndex":21,"text":""}
+{"kind":"slide","id":"sl/anjx32","slideIndex":22,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Slide 23","textShapes":0,"backgroundColor":"rgba(255,255,255,1)"}
+{"kind":"image","id":"im/3q5kn2x0","slideIndex":22,"position":{"left":0,"top":0,"width":1280,"height":720},"fit":"cover","name":"","alt":"slide-23.png"}
+{"kind":"notes","id":"nt/anjx32","slideIndex":22,"text":""}
+{"kind":"slide","id":"sl/00lg9x","slideIndex":23,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Slide 24","textShapes":0,"backgroundColor":"rgba(255,255,255,1)"}
+{"kind":"image","id":"im/325ofyhg","slideIndex":23,"position":{"left":0,"top":0,"width":1280,"height":720},"fit":"cover","name":"","alt":"slide-24.png"}
+{"kind":"notes","id":"nt/00lg9x","slideIndex":23,"text":""}
+{"kind":"slide","id":"sl/v4izyk","slideIndex":24,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Slide 25","textShapes":0,"backgroundColor":"rgba(255,255,255,1)"}
+{"kind":"image","id":"im/0vm94ri9","slideIndex":24,"position":{"left":0,"top":0,"width":1280,"height":720},"fit":"cover","name":"","alt":"slide-25.png"}
+{"kind":"notes","id":"nt/v4izyk","slideIndex":24,"text":""}
+{"kind":"slide","id":"sl/e0k95l","slideIndex":25,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Slide 26","textShapes":0,"backgroundColor":"rgba(255,255,255,1)"}
+{"kind":"image","id":"im/fqxg3axo","slideIndex":25,"position":{"left":0,"top":0,"width":1280,"height":720},"fit":"cover","name":"","alt":"slide-26.png"}
+{"kind":"notes","id":"nt/e0k95l","slideIndex":25,"text":""}
+{"kind":"slide","id":"sl/qpoqrs","slideIndex":26,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Slide 27","textShapes":0,"backgroundColor":"rgba(255,255,255,1)"}
+{"kind":"image","id":"im/lwvytwru","slideIndex":26,"position":{"left":0,"top":0,"width":1280,"height":720},"fit":"cover","name":"","alt":"slide-27.png"}
+{"kind":"notes","id":"nt/qpoqrs","slideIndex":26,"text":""}
+{"kind":"slide","id":"sl/lvpqz7","slideIndex":27,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Slide 28","textShapes":0,"backgroundColor":"rgba(255,255,255,1)"}
+{"kind":"image","id":"im/pg3y9g3m","slideIndex":27,"position":{"left":0,"top":0,"width":1280,"height":720},"fit":"cover","name":"","alt":"slide-28.png"}
+{"kind":"notes","id":"nt/lvpqz7","slideIndex":27,"text":""}
+{"kind":"slide","id":"sl/jq6saf","slideIndex":28,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Slide 29","textShapes":0,"backgroundColor":"rgba(255,255,255,1)"}
+{"kind":"image","id":"im/ob2ho7up","slideIndex":28,"position":{"left":0,"top":0,"width":1280,"height":720},"fit":"cover","name":"","alt":"slide-29.png"}
+{"kind":"notes","id":"nt/jq6saf","slideIndex":28,"text":""}
+{"kind":"slide","id":"sl/kvfm9u","slideIndex":29,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Slide 30","textShapes":0,"backgroundColor":"rgba(255,255,255,1)"}
+{"kind":"image","id":"im/lszytsjm","slideIndex":29,"position":{"left":0,"top":0,"width":1280,"height":720},"fit":"cover","name":"","alt":"slide-30.png"}
+{"kind":"notes","id":"nt/kvfm9u","slideIndex":29,"text":""}
+{"kind":"slide","id":"sl/01dqp9","slideIndex":30,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Slide 31","textShapes":0,"backgroundColor":"rgba(255,255,255,1)"}
+{"kind":"image","id":"im/2xgre1cz","slideIndex":30,"position":{"left":0,"top":0,"width":1280,"height":720},"fit":"cover","name":"","alt":"slide-31.png"}
+{"kind":"notes","id":"nt/01dqp9","slideIndex":30,"text":""}
+{"kind":"slide","id":"sl/imf4vs","slideIndex":31,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Slide 32","textShapes":0,"backgroundColor":"rgba(255,255,255,1)"}
+{"kind":"image","id":"im/utcfq1kn","slideIndex":31,"position":{"left":0,"top":0,"width":1280,"height":720},"fit":"cover","name":"","alt":"slide-32.png"}
+{"kind":"notes","id":"nt/imf4vs","slideIndex":31,"text":""}
+{"kind":"slide","id":"sl/u2a22b","slideIndex":32,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Slide 33","textShapes":0,"backgroundColor":"rgba(255,255,255,1)"}
+{"kind":"image","id":"im/fihsredk","slideIndex":32,"position":{"left":0,"top":0,"width":1280,"height":720},"fit":"cover","name":"","alt":"slide-33.png"}
+{"kind":"notes","id":"nt/u2a22b","slideIndex":32,"text":""}
+{"kind":"slide","id":"sl/d4c63b","slideIndex":33,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Slide 34","textShapes":0,"backgroundColor":"rgba(255,255,255,1)"}
+{"kind":"image","id":"im/nutgzqh8","slideIndex":33,"position":{"left":0,"top":0,"width":1280,"height":720},"fit":"cover","name":"","alt":"slide-34.png"}
+{"kind":"notes","id":"nt/d4c63b","slideIndex":33,"text":""}
+{"kind":"slide","id":"sl/d904tv","slideIndex":34,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Slide 35","textShapes":0,"backgroundColor":"rgba(255,255,255,1)"}
+{"kind":"image","id":"im/w3uhsbq9","slideIndex":34,"position":{"left":0,"top":0,"width":1280,"height":720},"fit":"cover","name":"","alt":"slide-35.png"}
+{"kind":"notes","id":"nt/d904tv","slideIndex":34,"text":""}
+{"kind":"slide","id":"sl/355sn5","slideIndex":35,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Slide 36","textShapes":0,"backgroundColor":"rgba(255,255,255,1)"}
+{"kind":"image","id":"im/k32ls7yp","slideIndex":35,"position":{"left":0,"top":0,"width":1280,"height":720},"fit":"cover","name":"","alt":"slide-36.png"}
+{"kind":"notes","id":"nt/355sn5","slideIndex":35,"text":""}
+{"kind":"slide","id":"sl/63tgri","slideIndex":36,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Slide 37","textShapes":0,"backgroundColor":"rgba(255,255,255,1)"}
+{"kind":"image","id":"im/ql4zalw7","slideIndex":36,"position":{"left":0,"top":0,"width":1280,"height":720},"fit":"cover","name":"","alt":"slide-37.png"}
+{"kind":"notes","id":"nt/63tgri","slideIndex":36,"text":""}
+{"kind":"slide","id":"sl/nk08tl","slideIndex":37,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Slide 38","textShapes":0,"backgroundColor":"rgba(255,255,255,1)"}
+{"kind":"image","id":"im/mtczehkb","slideIndex":37,"position":{"left":0,"top":0,"width":1280,"height":720},"fit":"cover","name":"","alt":"slide-38.png"}
+{"kind":"notes","id":"nt/nk08tl","slideIndex":37,"text":""}
+{"kind":"slide","id":"sl/2pt7o9","slideIndex":38,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Slide 39","textShapes":0,"backgroundColor":"rgba(255,255,255,1)"}
+{"kind":"image","id":"im/6dkfexw3","slideIndex":38,"position":{"left":0,"top":0,"width":1280,"height":720},"fit":"cover","name":"","alt":"slide-39.png"}
+{"kind":"notes","id":"nt/2pt7o9","slideIndex":38,"text":""}
+{"kind":"slide","id":"sl/fzff3h","slideIndex":39,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Slide 40","textShapes":0,"backgroundColor":"rgba(255,255,255,1)"}
+{"kind":"image","id":"im/i5cv2h0j","slideIndex":39,"position":{"left":0,"top":0,"width":1280,"height":720},"fit":"cover","name":"","alt":"slide-40.png"}
+{"kind":"notes","id":"nt/fzff3h","slideIndex":39,"text":""}
+{"kind":"slide","id":"sl/upldzx","slideIndex":40,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Résultats","textShapes":7,"backgroundColor":"rgba(255,244,187,1)"}
+{"kind":"shape","id":"sh/vapofytc","slideIndex":40,"position":{"left":0,"top":0,"width":220,"height":720},"geometry":"rect","fillColor":"#09065D","lineColor":"#09065D","lineWidth":0}
+{"kind":"textbox","id":"sh/wvypo3ax","slideIndex":40,"position":{"left":30,"top":270,"width":165,"height":70},"text":"Résultats","geometry":"rect","lineWidth":0,"style":{"fontSize":26,"typeface":"Aptos","color":"#FFFFFF","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/hwr6h8bi","slideIndex":40,"position":{"left":26,"top":110,"width":170,"height":72},"text":"Étude\nexpérimentale","geometry":"rect","lineWidth":0,"style":{"fontSize":21,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"textbox","id":"sh/ix07qts3","slideIndex":40,"position":{"left":30,"top":435,"width":165,"height":40},"text":"Conclusion","geometry":"rect","lineWidth":0,"style":{"fontSize":21,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"textbox","id":"sh/jy9ojyto","slideIndex":40,"position":{"left":270,"top":30,"width":900,"height":58},"text":"Résultats et discussion","geometry":"rect","lineWidth":0,"style":{"fontSize":33,"typeface":"Aptos","color":"#151515","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/4zips3a9","slideIndex":40,"position":{"left":273,"top":88,"width":880,"height":30},"text":"Campagne expérimentale du 1er au 12 juin 2026","geometry":"rect","lineWidth":0,"style":{"fontSize":17,"typeface":"Aptos","color":"#252525","alignment":"left"}}
+{"kind":"textbox","id":"sh/50rql8be","slideIndex":40,"position":{"left":290,"top":170,"width":760,"height":55},"text":"Deux systèmes testés en parallèle","geometry":"rect","lineWidth":0,"style":{"fontSize":30,"typeface":"Aptos","color":"#09065D","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/y1wne9sz","slideIndex":40,"position":{"left":330,"top":270,"width":680,"height":200},"text":"Chauffe-eau solaire : stockage d’eau chaude par thermosiphon\nMur Trombe : transfert de chaleur à l’air par convection naturelle\nGrandeurs suivies : T_amb, T_b, T_h, T_Mur, rayonnement et vent","geometry":"rect","lineWidth":0,"style":{"fontSize":23,"typeface":"Aptos","color":"#1F1F1F","alignment":"left"}}
+{"kind":"notes","id":"nt/upldzx","slideIndex":40,"text":""}
+{"kind":"slide","id":"sl/3nzydn","slideIndex":41,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Résultats","textShapes":6,"backgroundColor":"rgba(255,244,187,1)"}
+{"kind":"shape","id":"sh/0ni1o3m1","slideIndex":41,"position":{"left":0,"top":0,"width":220,"height":720},"geometry":"rect","fillColor":"#09065D","lineColor":"#09065D","lineWidth":0}
+{"kind":"textbox","id":"sh/zmp0vy5g","slideIndex":41,"position":{"left":30,"top":270,"width":165,"height":70},"text":"Résultats","geometry":"rect","lineWidth":0,"style":{"fontSize":26,"typeface":"Aptos","color":"#FFFFFF","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/e1gj2t4v","slideIndex":41,"position":{"left":26,"top":110,"width":170,"height":72},"text":"Étude\nexpérimentale","geometry":"rect","lineWidth":0,"style":{"fontSize":21,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"textbox","id":"sh/d07itona","slideIndex":41,"position":{"left":30,"top":435,"width":165,"height":40},"text":"Conclusion","geometry":"rect","lineWidth":0,"style":{"fontSize":21,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"textbox","id":"sh/czy10jm5","slideIndex":41,"position":{"left":270,"top":30,"width":900,"height":58},"text":"Chauffe-eau solaire - essai du 1er juin 2026","geometry":"rect","lineWidth":0,"style":{"fontSize":33,"typeface":"Aptos","color":"#151515","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/ryp0re5k","slideIndex":41,"position":{"left":273,"top":88,"width":880,"height":30},"text":"Figure 1 du rapport expérimental","geometry":"rect","lineWidth":0,"style":{"fontSize":17,"typeface":"Aptos","color":"#252525","alignment":"left"}}
+{"kind":"shape","id":"sh/xwb25snu","slideIndex":41,"position":{"left":270,"top":620,"width":890,"height":67},"geometry":"roundRect","fillColor":"#09065D","lineColor":"#09065D","lineWidth":0}
+{"kind":"textbox","id":"sh/wv21wnm9","slideIndex":41,"position":{"left":300,"top":634,"width":830,"height":38},"text":"T_Mur atteint environ 86 °C, puis T_h progresse avec un décalage lié au stockage.","geometry":"rect","lineWidth":0,"style":{"fontSize":18,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"image","id":"im/32pwza98","slideIndex":41,"position":{"left":290,"top":132,"width":815,"height":470},"fit":"contain","name":"","alt":"figure-01.png"}
+{"kind":"notes","id":"nt/3nzydn","slideIndex":41,"text":""}
+{"kind":"slide","id":"sl/lyc0gi","slideIndex":42,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Résultats","textShapes":6,"backgroundColor":"rgba(255,244,187,1)"}
+{"kind":"shape","id":"sh/2lofuhkn","slideIndex":42,"position":{"left":0,"top":0,"width":220,"height":720},"geometry":"rect","fillColor":"#09065D","lineColor":"#09065D","lineWidth":0}
+{"kind":"textbox","id":"sh/pofepwje","slideIndex":42,"position":{"left":30,"top":270,"width":165,"height":70},"text":"Résultats","geometry":"rect","lineWidth":0,"style":{"fontSize":26,"typeface":"Aptos","color":"#FFFFFF","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/4n6xwr2t","slideIndex":42,"position":{"left":26,"top":110,"width":170,"height":72},"text":"Étude\nexpérimentale","geometry":"rect","lineWidth":0,"style":{"fontSize":21,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"textbox","id":"sh/rahwrm1k","slideIndex":42,"position":{"left":30,"top":435,"width":165,"height":40},"text":"Conclusion","geometry":"rect","lineWidth":0,"style":{"fontSize":21,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"textbox","id":"sh/q98fyhkz","slideIndex":42,"position":{"left":270,"top":30,"width":900,"height":58},"text":"Chauffe-eau solaire - essai du 2 juin 2026","geometry":"rect","lineWidth":0,"style":{"fontSize":33,"typeface":"Aptos","color":"#151515","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/dczetwja","slideIndex":42,"position":{"left":273,"top":88,"width":880,"height":30},"text":"Figure 2 du rapport expérimental","geometry":"rect","lineWidth":0,"style":{"fontSize":17,"typeface":"Aptos","color":"#252525","alignment":"left"}}
+{"kind":"shape","id":"sh/7edwf2l0","slideIndex":42,"position":{"left":270,"top":620,"width":890,"height":67},"geometry":"roundRect","fillColor":"#09065D","lineColor":"#09065D","lineWidth":0}
+{"kind":"textbox","id":"sh/6t4vmxkf","slideIndex":42,"position":{"left":300,"top":634,"width":830,"height":38},"text":"Meilleure journée de la campagne : T_Mur atteint environ 94 °C vers 14 h.","geometry":"rect","lineWidth":0,"style":{"fontSize":18,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"image","id":"im/9obyh8fe","slideIndex":42,"position":{"left":290,"top":132,"width":815,"height":470},"fit":"contain","name":"","alt":"figure-02.png"}
+{"kind":"notes","id":"nt/lyc0gi","slideIndex":42,"text":""}
+{"kind":"slide","id":"sl/fku637","slideIndex":43,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Résultats","textShapes":6,"backgroundColor":"rgba(255,244,187,1)"}
+{"kind":"shape","id":"sh/on6d4n2d","slideIndex":43,"position":{"left":0,"top":0,"width":220,"height":720},"geometry":"rect","fillColor":"#09065D","lineColor":"#09065D","lineWidth":0}
+{"kind":"textbox","id":"sh/n2dwvils","slideIndex":43,"position":{"left":30,"top":270,"width":165,"height":70},"text":"Résultats","geometry":"rect","lineWidth":0,"style":{"fontSize":26,"typeface":"Aptos","color":"#FFFFFF","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/m14v2dk7","slideIndex":43,"position":{"left":26,"top":110,"width":170,"height":72},"text":"Étude\nexpérimentale","geometry":"rect","lineWidth":0,"style":{"fontSize":21,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"textbox","id":"sh/xsfe1s3u","slideIndex":43,"position":{"left":30,"top":435,"width":165,"height":40},"text":"Conclusion","geometry":"rect","lineWidth":0,"style":{"fontSize":21,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"textbox","id":"sh/wr6x8n2p","slideIndex":43,"position":{"left":270,"top":30,"width":900,"height":58},"text":"Chauffe-eau solaire - essai du 3 juin 2026","geometry":"rect","lineWidth":0,"style":{"fontSize":33,"typeface":"Aptos","color":"#151515","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/vqxwzil4","slideIndex":43,"position":{"left":273,"top":88,"width":880,"height":30},"text":"Figure 3 du rapport expérimental","geometry":"rect","lineWidth":0,"style":{"fontSize":17,"typeface":"Aptos","color":"#252525","alignment":"left"}}
+{"kind":"shape","id":"sh/dwvepo3q","slideIndex":43,"position":{"left":270,"top":620,"width":890,"height":67},"geometry":"roundRect","fillColor":"#09065D","lineColor":"#09065D","lineWidth":0}
+{"kind":"textbox","id":"sh/cv2dwjm5","slideIndex":43,"position":{"left":300,"top":634,"width":830,"height":38},"text":"La hausse tardive de T_h suggère une intensification de la circulation par thermosiphon.","geometry":"rect","lineWidth":0,"style":{"fontSize":18,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"image","id":"im/r6l0fa54","slideIndex":43,"position":{"left":290,"top":132,"width":815,"height":470},"fit":"contain","name":"","alt":"figure-03.png"}
+{"kind":"notes","id":"nt/fku637","slideIndex":43,"text":""}
+{"kind":"slide","id":"sl/nr75mm","slideIndex":44,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Résultats","textShapes":6,"backgroundColor":"rgba(255,244,187,1)"}
+{"kind":"shape","id":"sh/07al47ut","slideIndex":44,"position":{"left":0,"top":0,"width":220,"height":720},"geometry":"rect","fillColor":"#09065D","lineColor":"#09065D","lineWidth":0}
+{"kind":"textbox","id":"sh/z61kb2t8","slideIndex":44,"position":{"left":30,"top":270,"width":165,"height":70},"text":"Résultats","geometry":"rect","lineWidth":0,"style":{"fontSize":26,"typeface":"Aptos","color":"#FFFFFF","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/y5s32xcn","slideIndex":44,"position":{"left":26,"top":110,"width":170,"height":72},"text":"Étude\nexpérimentale","geometry":"rect","lineWidth":0,"style":{"fontSize":21,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"textbox","id":"sh/9w3mhcbq","slideIndex":44,"position":{"left":30,"top":435,"width":165,"height":40},"text":"Conclusion","geometry":"rect","lineWidth":0,"style":{"fontSize":21,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"textbox","id":"sh/8vul87u5","slideIndex":44,"position":{"left":270,"top":30,"width":900,"height":58},"text":"Chauffe-eau solaire - essai du 5 juin 2026","geometry":"rect","lineWidth":0,"style":{"fontSize":33,"typeface":"Aptos","color":"#151515","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/nul4f2tk","slideIndex":44,"position":{"left":273,"top":88,"width":880,"height":30},"text":"Figure 4 du rapport expérimental","geometry":"rect","lineWidth":0,"style":{"fontSize":17,"typeface":"Aptos","color":"#252525","alignment":"left"}}
+{"kind":"shape","id":"sh/h0nmlwbm","slideIndex":44,"position":{"left":270,"top":620,"width":890,"height":67},"geometry":"roundRect","fillColor":"#09065D","lineColor":"#09065D","lineWidth":0}
+{"kind":"textbox","id":"sh/wzulcru1","slideIndex":44,"position":{"left":300,"top":634,"width":830,"height":38},"text":"La température haute du réservoir atteint environ 56 °C avec une stratification modérée.","geometry":"rect","lineWidth":0,"style":{"fontSize":18,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"image","id":"im/n6hsje9k","slideIndex":44,"position":{"left":290,"top":132,"width":815,"height":470},"fit":"contain","name":"","alt":"figure-04.png"}
+{"kind":"notes","id":"nt/nr75mm","slideIndex":44,"text":""}
+{"kind":"slide","id":"sl/c8yvh5","slideIndex":45,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Résultats","textShapes":6,"backgroundColor":"rgba(255,244,187,1)"}
+{"kind":"shape","id":"sh/z258vih8","slideIndex":45,"position":{"left":0,"top":0,"width":220,"height":720},"geometry":"rect","fillColor":"#09065D","lineColor":"#09065D","lineWidth":0}
+{"kind":"textbox","id":"sh/03e94nit","slideIndex":45,"position":{"left":30,"top":270,"width":165,"height":70},"text":"Résultats","geometry":"rect","lineWidth":0,"style":{"fontSize":26,"typeface":"Aptos","color":"#FFFFFF","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/147qxsze","slideIndex":45,"position":{"left":26,"top":110,"width":170,"height":72},"text":"Étude\nexpérimentale","geometry":"rect","lineWidth":0,"style":{"fontSize":21,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"textbox","id":"sh/m5gr6x0z","slideIndex":45,"position":{"left":30,"top":435,"width":165,"height":40},"text":"Conclusion","geometry":"rect","lineWidth":0,"style":{"fontSize":21,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"textbox","id":"sh/n6p8z2hk","slideIndex":45,"position":{"left":270,"top":30,"width":900,"height":58},"text":"Chauffe-eau solaire - essai du 8 juin 2026","geometry":"rect","lineWidth":0,"style":{"fontSize":33,"typeface":"Aptos","color":"#151515","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/o7y98ni5","slideIndex":45,"position":{"left":273,"top":88,"width":880,"height":30},"text":"Figure 5 du rapport expérimental","geometry":"rect","lineWidth":0,"style":{"fontSize":17,"typeface":"Aptos","color":"#252525","alignment":"left"}}
+{"kind":"shape","id":"sh/a9grax0v","slideIndex":45,"position":{"left":270,"top":620,"width":890,"height":67},"geometry":"roundRect","fillColor":"#09065D","lineColor":"#09065D","lineWidth":0}
+{"kind":"textbox","id":"sh/bap832hg","slideIndex":45,"position":{"left":300,"top":634,"width":830,"height":38},"text":"Journée défavorable : T_Mur reste proche de 53 °C, ce qui limite le réchauffement du réservoir.","geometry":"rect","lineWidth":0,"style":{"fontSize":18,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"image","id":"im/onu1wru9","slideIndex":45,"position":{"left":290,"top":132,"width":815,"height":470},"fit":"contain","name":"","alt":"figure-05.png"}
+{"kind":"notes","id":"nt/c8yvh5","slideIndex":45,"text":""}
+{"kind":"slide","id":"sl/2edyh6","slideIndex":46,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Résultats","textShapes":6,"backgroundColor":"rgba(255,244,187,1)"}
+{"kind":"shape","id":"sh/qpcbu9o3","slideIndex":46,"position":{"left":0,"top":0,"width":220,"height":720},"geometry":"rect","fillColor":"#09065D","lineColor":"#09065D","lineWidth":0}
+{"kind":"textbox","id":"sh/xsnap47u","slideIndex":46,"position":{"left":30,"top":270,"width":165,"height":70},"text":"Résultats","geometry":"rect","lineWidth":0,"style":{"fontSize":26,"typeface":"Aptos","color":"#FFFFFF","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/cretwz69","slideIndex":46,"position":{"left":26,"top":110,"width":170,"height":72},"text":"Étude\nexpérimentale","geometry":"rect","lineWidth":0,"style":{"fontSize":21,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"textbox","id":"sh/zu5srep0","slideIndex":46,"position":{"left":30,"top":435,"width":165,"height":40},"text":"Conclusion","geometry":"rect","lineWidth":0,"style":{"fontSize":21,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"textbox","id":"sh/ytwby9of","slideIndex":46,"position":{"left":270,"top":30,"width":900,"height":58},"text":"Chauffe-eau solaire - essai du 9 juin 2026","geometry":"rect","lineWidth":0,"style":{"fontSize":33,"typeface":"Aptos","color":"#151515","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/lgnuto7q","slideIndex":46,"position":{"left":273,"top":88,"width":880,"height":30},"text":"Figure 6 du rapport expérimental","geometry":"rect","lineWidth":0,"style":{"fontSize":17,"typeface":"Aptos","color":"#252525","alignment":"left"}}
+{"kind":"shape","id":"sh/7ipcvypw","slideIndex":46,"position":{"left":270,"top":620,"width":890,"height":67},"geometry":"roundRect","fillColor":"#09065D","lineColor":"#09065D","lineWidth":0}
+{"kind":"textbox","id":"sh/mhgb2tob","slideIndex":46,"position":{"left":300,"top":634,"width":830,"height":38},"text":"Un ensoleillement prolongé permet à T_h d’atteindre environ 59 °C.","geometry":"rect","lineWidth":0,"style":{"fontSize":18,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"image","id":"im/xonm9wbm","slideIndex":46,"position":{"left":290,"top":132,"width":815,"height":470},"fit":"contain","name":"","alt":"figure-06.png"}
+{"kind":"notes","id":"nt/2edyh6","slideIndex":46,"text":""}
+{"kind":"slide","id":"sl/abr4d2","slideIndex":47,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Résultats","textShapes":6,"backgroundColor":"rgba(255,244,187,1)"}
+{"kind":"shape","id":"sh/3i54ba5o","slideIndex":47,"position":{"left":0,"top":0,"width":220,"height":720},"geometry":"rect","fillColor":"#09065D","lineColor":"#09065D","lineWidth":0}
+{"kind":"textbox","id":"sh/ojy54f69","slideIndex":47,"position":{"left":30,"top":270,"width":165,"height":70},"text":"Résultats","geometry":"rect","lineWidth":0,"style":{"fontSize":26,"typeface":"Aptos","color":"#FFFFFF","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/pk7mdknu","slideIndex":47,"position":{"left":26,"top":110,"width":170,"height":72},"text":"Étude\nexpérimentale","geometry":"rect","lineWidth":0,"style":{"fontSize":21,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"textbox","id":"sh/utw3ylo7","slideIndex":47,"position":{"left":30,"top":435,"width":165,"height":40},"text":"Conclusion","geometry":"rect","lineWidth":0,"style":{"fontSize":21,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"textbox","id":"sh/fu547q5s","slideIndex":47,"position":{"left":270,"top":30,"width":900,"height":58},"text":"Chauffe-eau solaire - essai du 10 juin 2026","geometry":"rect","lineWidth":0,"style":{"fontSize":33,"typeface":"Aptos","color":"#151515","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/gvel0v6d","slideIndex":47,"position":{"left":273,"top":88,"width":880,"height":30},"text":"Figure 7 du rapport expérimental","geometry":"rect","lineWidth":0,"style":{"fontSize":17,"typeface":"Aptos","color":"#252525","alignment":"left"}}
+{"kind":"shape","id":"sh/6pc3ulov","slideIndex":47,"position":{"left":270,"top":620,"width":890,"height":67},"geometry":"roundRect","fillColor":"#09065D","lineColor":"#09065D","lineWidth":0}
+{"kind":"textbox","id":"sh/7ql43q5g","slideIndex":47,"position":{"left":300,"top":634,"width":830,"height":38},"text":"T_h atteint près de 60 °C, avec une évolution régulière des températures du réservoir.","geometry":"rect","lineWidth":0,"style":{"fontSize":18,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"image","id":"im/8nqhgnm9","slideIndex":47,"position":{"left":290,"top":132,"width":815,"height":470},"fit":"contain","name":"","alt":"figure-07.png"}
+{"kind":"notes","id":"nt/abr4d2","slideIndex":47,"text":""}
+{"kind":"slide","id":"sl/cximfw","slideIndex":48,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Résultats","textShapes":6,"backgroundColor":"rgba(255,244,187,1)"}
+{"kind":"shape","id":"sh/c3y1w721","slideIndex":48,"position":{"left":0,"top":0,"width":220,"height":720},"geometry":"rect","fillColor":"#09065D","lineColor":"#09065D","lineWidth":0}
+{"kind":"textbox","id":"sh/r2pkn21g","slideIndex":48,"position":{"left":30,"top":270,"width":165,"height":70},"text":"Résultats","geometry":"rect","lineWidth":0,"style":{"fontSize":26,"typeface":"Aptos","color":"#FFFFFF","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/q1gjuhkb","slideIndex":48,"position":{"left":26,"top":110,"width":170,"height":72},"text":"Étude\nexpérimentale","geometry":"rect","lineWidth":0,"style":{"fontSize":21,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"textbox","id":"sh/1sr2twjy","slideIndex":48,"position":{"left":30,"top":435,"width":165,"height":40},"text":"Conclusion","geometry":"rect","lineWidth":0,"style":{"fontSize":21,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"textbox","id":"sh/0ri10r2d","slideIndex":48,"position":{"left":270,"top":30,"width":900,"height":58},"text":"Chauffe-eau solaire - essai du 12 juin 2026","geometry":"rect","lineWidth":0,"style":{"fontSize":33,"typeface":"Aptos","color":"#151515","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/zqpkrm1s","slideIndex":48,"position":{"left":273,"top":88,"width":880,"height":30},"text":"Figure 8 du rapport expérimental","geometry":"rect","lineWidth":0,"style":{"fontSize":17,"typeface":"Aptos","color":"#252525","alignment":"left"}}
+{"kind":"shape","id":"sh/hwnihs3e","slideIndex":48,"position":{"left":270,"top":620,"width":890,"height":67},"geometry":"roundRect","fillColor":"#09065D","lineColor":"#09065D","lineWidth":0}
+{"kind":"textbox","id":"sh/gve1on2t","slideIndex":48,"position":{"left":300,"top":634,"width":830,"height":38},"text":"La baisse du rayonnement en fin de journée rapproche progressivement T_h et T_b.","geometry":"rect","lineWidth":0,"style":{"fontSize":18,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"image","id":"im/rqdk3y1k","slideIndex":48,"position":{"left":290,"top":132,"width":815,"height":470},"fit":"contain","name":"","alt":"figure-08.png"}
+{"kind":"notes","id":"nt/cximfw","slideIndex":48,"text":""}
+{"kind":"slide","id":"sl/ob4npe","slideIndex":49,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Résultats","textShapes":6,"backgroundColor":"rgba(255,244,187,1)"}
+{"kind":"shape","id":"sh/2t4vy10b","slideIndex":49,"position":{"left":0,"top":0,"width":220,"height":720},"geometry":"rect","fillColor":"#09065D","lineColor":"#09065D","lineWidth":0}
+{"kind":"textbox","id":"sh/pwve9gzm","slideIndex":49,"position":{"left":30,"top":270,"width":165,"height":70},"text":"Résultats","geometry":"rect","lineWidth":0,"style":{"fontSize":26,"typeface":"Aptos","color":"#FFFFFF","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/ovmd0bi1","slideIndex":49,"position":{"left":26,"top":110,"width":170,"height":72},"text":"Étude\nexpérimentale","geometry":"rect","lineWidth":0,"style":{"fontSize":21,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"textbox","id":"sh/byxwbqhs","slideIndex":49,"position":{"left":30,"top":435,"width":165,"height":40},"text":"Conclusion","geometry":"rect","lineWidth":0,"style":{"fontSize":21,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"textbox","id":"sh/qxof2l07","slideIndex":49,"position":{"left":270,"top":30,"width":900,"height":58},"text":"Mur Trombe - essai du 1er juin 2026","geometry":"rect","lineWidth":0,"style":{"fontSize":33,"typeface":"Aptos","color":"#151515","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/d0fedgzy","slideIndex":49,"position":{"left":273,"top":88,"width":880,"height":30},"text":"Figure 9 du rapport expérimental","geometry":"rect","lineWidth":0,"style":{"fontSize":17,"typeface":"Aptos","color":"#252525","alignment":"left"}}
+{"kind":"shape","id":"sh/z2xwfqho","slideIndex":49,"position":{"left":270,"top":620,"width":890,"height":67},"geometry":"roundRect","fillColor":"#09065D","lineColor":"#09065D","lineWidth":0}
+{"kind":"textbox","id":"sh/y1of6l0j","slideIndex":49,"position":{"left":300,"top":634,"width":830,"height":38},"text":"La paroi atteint environ 68 °C, avec un écart T_h - T_b proche de 5 °C.","geometry":"rect","lineWidth":0,"style":{"fontSize":18,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"image","id":"im/dk7ixkb6","slideIndex":49,"position":{"left":290,"top":132,"width":815,"height":470},"fit":"contain","name":"","alt":"figure-09.png"}
+{"kind":"notes","id":"nt/ob4npe","slideIndex":49,"text":""}
+{"kind":"slide","id":"sl/knmf5x","slideIndex":50,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Résultats","textShapes":6,"backgroundColor":"rgba(255,244,187,1)"}
+{"kind":"shape","id":"sh/nq1ojaxk","slideIndex":50,"position":{"left":0,"top":0,"width":220,"height":720},"geometry":"rect","fillColor":"#09065D","lineColor":"#09065D","lineWidth":0}
+{"kind":"textbox","id":"sh/ora5cvy5","slideIndex":50,"position":{"left":30,"top":270,"width":165,"height":70},"text":"Résultats","geometry":"rect","lineWidth":0,"style":{"fontSize":26,"typeface":"Aptos","color":"#FFFFFF","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/9sj6l0fq","slideIndex":50,"position":{"left":26,"top":110,"width":170,"height":72},"text":"Étude\nexpérimentale","geometry":"rect","lineWidth":0,"style":{"fontSize":21,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"textbox","id":"sh/atsne5gb","slideIndex":50,"position":{"left":30,"top":435,"width":165,"height":40},"text":"Conclusion","geometry":"rect","lineWidth":0,"style":{"fontSize":21,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"textbox","id":"sh/bu1onaxg","slideIndex":50,"position":{"left":270,"top":30,"width":900,"height":58},"text":"Mur Trombe - essai du 2 juin 2026","geometry":"rect","lineWidth":0,"style":{"fontSize":33,"typeface":"Aptos","color":"#151515","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/wva5gfy1","slideIndex":50,"position":{"left":273,"top":88,"width":880,"height":30},"text":"Figure 10 du rapport expérimental","geometry":"rect","lineWidth":0,"style":{"fontSize":17,"typeface":"Aptos","color":"#252525","alignment":"left"}}
+{"kind":"shape","id":"sh/qx8n2lgr","slideIndex":50,"position":{"left":270,"top":620,"width":890,"height":67},"geometry":"roundRect","fillColor":"#09065D","lineColor":"#09065D","lineWidth":0}
+{"kind":"textbox","id":"sh/ryh4b6hc","slideIndex":50,"position":{"left":300,"top":634,"width":830,"height":38},"text":"La paroi atteint environ 69,5 °C sous un ensoleillement favorable.","geometry":"rect","lineWidth":0,"style":{"fontSize":18,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"image","id":"im/gnq90v6x","slideIndex":50,"position":{"left":290,"top":132,"width":815,"height":470},"fit":"contain","name":"","alt":"figure-10.png"}
+{"kind":"notes","id":"nt/knmf5x","slideIndex":50,"text":""}
+{"kind":"slide","id":"sl/k4dsv3","slideIndex":51,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Résultats","textShapes":6,"backgroundColor":"rgba(255,244,187,1)"}
+{"kind":"shape","id":"sh/ds7a5szy","slideIndex":51,"position":{"left":0,"top":0,"width":220,"height":720},"geometry":"rect","fillColor":"#09065D","lineColor":"#09065D","lineWidth":0}
+{"kind":"textbox","id":"sh/q5gbux0n","slideIndex":51,"position":{"left":30,"top":270,"width":165,"height":70},"text":"Résultats","geometry":"rect","lineWidth":0,"style":{"fontSize":26,"typeface":"Aptos","color":"#FFFFFF","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/rqps32h8","slideIndex":51,"position":{"left":26,"top":110,"width":170,"height":72},"text":"Étude\nexpérimentale","geometry":"rect","lineWidth":0,"style":{"fontSize":21,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"textbox","id":"sh/43ytsnih","slideIndex":51,"position":{"left":30,"top":435,"width":165,"height":40},"text":"Conclusion","geometry":"rect","lineWidth":0,"style":{"fontSize":21,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"textbox","id":"sh/p47a1sz2","slideIndex":51,"position":{"left":270,"top":30,"width":900,"height":58},"text":"Mur Trombe - essai du 3 juin 2026","geometry":"rect","lineWidth":0,"style":{"fontSize":33,"typeface":"Aptos","color":"#151515","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/21wrqd0b","slideIndex":51,"position":{"left":273,"top":88,"width":880,"height":30},"text":"Figure 11 du rapport expérimental","geometry":"rect","lineWidth":0,"style":{"fontSize":17,"typeface":"Aptos","color":"#252525","alignment":"left"}}
+{"kind":"shape","id":"sh/ozit47il","slideIndex":51,"position":{"left":270,"top":620,"width":890,"height":67},"geometry":"roundRect","fillColor":"#09065D","lineColor":"#09065D","lineWidth":0}
+{"kind":"textbox","id":"sh/90radcz6","slideIndex":51,"position":{"left":300,"top":634,"width":830,"height":38},"text":"Une température ambiante élevée réduit le gradient moteur de la convection naturelle.","geometry":"rect","lineWidth":0,"style":{"fontSize":18,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"image","id":"im/y1sfmp8z","slideIndex":51,"position":{"left":290,"top":132,"width":815,"height":470},"fit":"contain","name":"","alt":"figure-11.png"}
+{"kind":"notes","id":"nt/k4dsv3","slideIndex":51,"text":""}
+{"kind":"slide","id":"sl/5y57n1","slideIndex":52,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Résultats","textShapes":6,"backgroundColor":"rgba(255,244,187,1)"}
+{"kind":"shape","id":"sh/fq5cf6tc","slideIndex":52,"position":{"left":0,"top":0,"width":220,"height":720},"geometry":"rect","fillColor":"#09065D","lineColor":"#09065D","lineWidth":0}
+{"kind":"textbox","id":"sh/gredobax","slideIndex":52,"position":{"left":30,"top":270,"width":165,"height":70},"text":"Résultats","geometry":"rect","lineWidth":0,"style":{"fontSize":26,"typeface":"Aptos","color":"#FFFFFF","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/hsnuhgbi","slideIndex":52,"position":{"left":26,"top":110,"width":170,"height":72},"text":"Étude\nexpérimentale","geometry":"rect","lineWidth":0,"style":{"fontSize":21,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"textbox","id":"sh/61cvihsv","slideIndex":52,"position":{"left":30,"top":435,"width":165,"height":40},"text":"Conclusion","geometry":"rect","lineWidth":0,"style":{"fontSize":21,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"textbox","id":"sh/72lcbmtg","slideIndex":52,"position":{"left":270,"top":30,"width":900,"height":58},"text":"Mur Trombe - essai du 5 juin 2026","geometry":"rect","lineWidth":0,"style":{"fontSize":33,"typeface":"Aptos","color":"#151515","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/s3udkra1","slideIndex":52,"position":{"left":273,"top":88,"width":880,"height":30},"text":"Figure 12 du rapport expérimental","geometry":"rect","lineWidth":0,"style":{"fontSize":17,"typeface":"Aptos","color":"#252525","alignment":"left"}}
+{"kind":"shape","id":"sh/qxgvulsz","slideIndex":52,"position":{"left":270,"top":620,"width":890,"height":67},"geometry":"roundRect","fillColor":"#09065D","lineColor":"#09065D","lineWidth":0}
+{"kind":"textbox","id":"sh/rypwnqtk","slideIndex":52,"position":{"left":300,"top":634,"width":830,"height":38},"text":"Les températures aux orifices restent proches, conformément au fonctionnement en flux d’air.","geometry":"rect","lineWidth":0,"style":{"fontSize":18,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"image","id":"im/0nelof6d","slideIndex":52,"position":{"left":290,"top":132,"width":815,"height":470},"fit":"contain","name":"","alt":"figure-12.png"}
+{"kind":"notes","id":"nt/5y57n1","slideIndex":52,"text":""}
+{"kind":"slide","id":"sl/v5tzg3","slideIndex":53,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Résultats","textShapes":6,"backgroundColor":"rgba(255,244,187,1)"}
+{"kind":"shape","id":"sh/h876x0z6","slideIndex":53,"position":{"left":0,"top":0,"width":220,"height":720},"geometry":"rect","fillColor":"#09065D","lineColor":"#09065D","lineWidth":0}
+{"kind":"textbox","id":"sh/ulwnmlgv","slideIndex":53,"position":{"left":30,"top":270,"width":165,"height":70},"text":"Résultats","geometry":"rect","lineWidth":0,"style":{"fontSize":26,"typeface":"Aptos","color":"#FFFFFF","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/v65ovqhg","slideIndex":53,"position":{"left":26,"top":110,"width":170,"height":72},"text":"Étude\nexpérimentale","geometry":"rect","lineWidth":0,"style":{"fontSize":21,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"textbox","id":"sh/4bypsfyx","slideIndex":53,"position":{"left":30,"top":435,"width":165,"height":40},"text":"Conclusion","geometry":"rect","lineWidth":0,"style":{"fontSize":21,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"textbox","id":"sh/5c7610zi","slideIndex":53,"position":{"left":270,"top":30,"width":900,"height":58},"text":"Mur Trombe - essai du 8 juin 2026","geometry":"rect","lineWidth":0,"style":{"fontSize":33,"typeface":"Aptos","color":"#151515","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/i9g7q5gr","slideIndex":53,"position":{"left":273,"top":88,"width":880,"height":30},"text":"Figure 13 du rapport expérimental","geometry":"rect","lineWidth":0,"style":{"fontSize":17,"typeface":"Aptos","color":"#252525","alignment":"left"}}
+{"kind":"shape","id":"sh/sfipwfyt","slideIndex":53,"position":{"left":270,"top":620,"width":890,"height":67},"geometry":"roundRect","fillColor":"#09065D","lineColor":"#09065D","lineWidth":0}
+{"kind":"textbox","id":"sh/dgr65kze","slideIndex":53,"position":{"left":300,"top":634,"width":830,"height":38},"text":"Les conditions météo défavorables limitent T_Mur à environ 51 °C.","geometry":"rect","lineWidth":0,"style":{"fontSize":18,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"image","id":"im/ad4bql0z","slideIndex":53,"position":{"left":290,"top":132,"width":815,"height":470},"fit":"contain","name":"","alt":"figure-13.png"}
+{"kind":"notes","id":"nt/v5tzg3","slideIndex":53,"text":""}
+{"kind":"slide","id":"sl/it9yv0","slideIndex":54,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Résultats","textShapes":6,"backgroundColor":"rgba(255,244,187,1)"}
+{"kind":"shape","id":"sh/1cvm1g7a","slideIndex":54,"position":{"left":0,"top":0,"width":220,"height":720},"geometry":"rect","fillColor":"#09065D","lineColor":"#09065D","lineWidth":0}
+{"kind":"textbox","id":"sh/e9k36l8j","slideIndex":54,"position":{"left":30,"top":270,"width":165,"height":70},"text":"Résultats","geometry":"rect","lineWidth":0,"style":{"fontSize":26,"typeface":"Aptos","color":"#FFFFFF","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/fat4zqp4","slideIndex":54,"position":{"left":26,"top":110,"width":170,"height":72},"text":"Étude\nexpérimentale","geometry":"rect","lineWidth":0,"style":{"fontSize":21,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"textbox","id":"sh/sn2l4bqd","slideIndex":54,"position":{"left":30,"top":435,"width":165,"height":40},"text":"Conclusion","geometry":"rect","lineWidth":0,"style":{"fontSize":21,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"textbox","id":"sh/d8bmxg7y","slideIndex":54,"position":{"left":270,"top":30,"width":900,"height":58},"text":"Mur Trombe - essai du 9 juin 2026","geometry":"rect","lineWidth":0,"style":{"fontSize":33,"typeface":"Aptos","color":"#151515","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/qlk3218n","slideIndex":54,"position":{"left":273,"top":88,"width":880,"height":30},"text":"Figure 14 du rapport expérimental","geometry":"rect","lineWidth":0,"style":{"fontSize":17,"typeface":"Aptos","color":"#252525","alignment":"left"}}
+{"kind":"shape","id":"sh/c365gfqx","slideIndex":54,"position":{"left":270,"top":620,"width":890,"height":67},"geometry":"roundRect","fillColor":"#09065D","lineColor":"#09065D","lineWidth":0}
+{"kind":"textbox","id":"sh/x4fm907i","slideIndex":54,"position":{"left":300,"top":634,"width":830,"height":38},"text":"La paroi atteint environ 69,5 °C, parmi les meilleures valeurs de la campagne.","geometry":"rect","lineWidth":0,"style":{"fontSize":18,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"image","id":"im/u5wvmp0f","slideIndex":54,"position":{"left":290,"top":132,"width":815,"height":470},"fit":"contain","name":"","alt":"figure-14.png"}
+{"kind":"notes","id":"nt/it9yv0","slideIndex":54,"text":""}
+{"kind":"slide","id":"sl/7v7ltc","slideIndex":55,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Résultats","textShapes":6,"backgroundColor":"rgba(255,244,187,1)"}
+{"kind":"shape","id":"sh/v69sjulo","slideIndex":55,"position":{"left":0,"top":0,"width":220,"height":720},"geometry":"rect","fillColor":"#09065D","lineColor":"#09065D","lineWidth":0}
+{"kind":"textbox","id":"sh/w7itsz2t","slideIndex":55,"position":{"left":30,"top":270,"width":165,"height":70},"text":"Résultats","geometry":"rect","lineWidth":0,"style":{"fontSize":26,"typeface":"Aptos","color":"#FFFFFF","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/x8rul43e","slideIndex":55,"position":{"left":26,"top":110,"width":170,"height":72},"text":"Étude\nexpérimentale","geometry":"rect","lineWidth":0,"style":{"fontSize":21,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"textbox","id":"sh/mhgbmpkr","slideIndex":55,"position":{"left":30,"top":435,"width":165,"height":40},"text":"Conclusion","geometry":"rect","lineWidth":0,"style":{"fontSize":21,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"textbox","id":"sh/nipsfulc","slideIndex":55,"position":{"left":270,"top":30,"width":900,"height":58},"text":"Mur Trombe - essai du 10 juin 2026","geometry":"rect","lineWidth":0,"style":{"fontSize":33,"typeface":"Aptos","color":"#151515","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/8jytoz2x","slideIndex":55,"position":{"left":273,"top":88,"width":880,"height":30},"text":"Figure 15 du rapport expérimental","geometry":"rect","lineWidth":0,"style":{"fontSize":17,"typeface":"Aptos","color":"#252525","alignment":"left"}}
+{"kind":"shape","id":"sh/6d0bytkb","slideIndex":55,"position":{"left":270,"top":620,"width":890,"height":67},"geometry":"roundRect","fillColor":"#09065D","lineColor":"#09065D","lineWidth":0}
+{"kind":"textbox","id":"sh/7etcre1w","slideIndex":55,"position":{"left":300,"top":634,"width":830,"height":38},"text":"L’écart T_h - T_b reste très faible, environ 1 °C au pic.","geometry":"rect","lineWidth":0,"style":{"fontSize":18,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"image","id":"im/0rutsbil","slideIndex":55,"position":{"left":290,"top":132,"width":815,"height":470},"fit":"contain","name":"","alt":"figure-15.png"}
+{"kind":"notes","id":"nt/7v7ltc","slideIndex":55,"text":""}
+{"kind":"slide","id":"sl/mkzwwr","slideIndex":56,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Résultats","textShapes":6,"backgroundColor":"rgba(255,244,187,1)"}
+{"kind":"shape","id":"sh/cbilsf21","slideIndex":56,"position":{"left":0,"top":0,"width":220,"height":720},"geometry":"rect","fillColor":"#09065D","lineColor":"#09065D","lineWidth":0}
+{"kind":"textbox","id":"sh/ba94za1g","slideIndex":56,"position":{"left":30,"top":270,"width":165,"height":70},"text":"Résultats","geometry":"rect","lineWidth":0,"style":{"fontSize":26,"typeface":"Aptos","color":"#FFFFFF","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/q9g3q5kv","slideIndex":56,"position":{"left":26,"top":110,"width":170,"height":72},"text":"Étude\nexpérimentale","geometry":"rect","lineWidth":0,"style":{"fontSize":21,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"textbox","id":"sh/lgrm54ji","slideIndex":56,"position":{"left":30,"top":435,"width":165,"height":40},"text":"Conclusion","geometry":"rect","lineWidth":0,"style":{"fontSize":21,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"textbox","id":"sh/0filwz2d","slideIndex":56,"position":{"left":270,"top":30,"width":900,"height":58},"text":"Mur Trombe - essai du 12 juin 2026","geometry":"rect","lineWidth":0,"style":{"fontSize":33,"typeface":"Aptos","color":"#151515","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/ze943u1s","slideIndex":56,"position":{"left":273,"top":88,"width":880,"height":30},"text":"Figure 16 du rapport expérimental","geometry":"rect","lineWidth":0,"style":{"fontSize":17,"typeface":"Aptos","color":"#252525","alignment":"left"}}
+{"kind":"shape","id":"sh/94bm94ju","slideIndex":56,"position":{"left":270,"top":620,"width":890,"height":67},"geometry":"roundRect","fillColor":"#09065D","lineColor":"#09065D","lineWidth":0}
+{"kind":"textbox","id":"sh/832l0zi9","slideIndex":56,"position":{"left":300,"top":634,"width":830,"height":38},"text":"Le profil de paroi décroît régulièrement après le maximum proche de 65 °C.","geometry":"rect","lineWidth":0,"style":{"fontSize":18,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"image","id":"im/3ipgb2h4","slideIndex":56,"position":{"left":290,"top":132,"width":815,"height":470},"fit":"contain","name":"","alt":"figure-16.png"}
+{"kind":"notes","id":"nt/mkzwwr","slideIndex":56,"text":""}
+{"kind":"slide","id":"sl/a8tpth","slideIndex":57,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Résultats","textShapes":6,"backgroundColor":"rgba(255,244,187,1)"}
+{"kind":"shape","id":"sh/tcz2hwfu","slideIndex":57,"position":{"left":0,"top":0,"width":220,"height":720},"geometry":"rect","fillColor":"#09065D","lineColor":"#09065D","lineWidth":0}
+{"kind":"textbox","id":"sh/698j61w3","slideIndex":57,"position":{"left":30,"top":270,"width":165,"height":70},"text":"Résultats","geometry":"rect","lineWidth":0,"style":{"fontSize":26,"typeface":"Aptos","color":"#FFFFFF","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/7ah0f6xo","slideIndex":57,"position":{"left":26,"top":110,"width":170,"height":72},"text":"Étude\nexpérimentale","geometry":"rect","lineWidth":0,"style":{"fontSize":21,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"textbox","id":"sh/k7614red","slideIndex":57,"position":{"left":30,"top":435,"width":165,"height":40},"text":"Conclusion","geometry":"rect","lineWidth":0,"style":{"fontSize":21,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"textbox","id":"sh/l8zidwfy","slideIndex":57,"position":{"left":270,"top":30,"width":900,"height":58},"text":"Conditions météorologiques - 1er juin 2026","geometry":"rect","lineWidth":0,"style":{"fontSize":33,"typeface":"Aptos","color":"#151515","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/y5oj2hw7","slideIndex":57,"position":{"left":273,"top":88,"width":880,"height":30},"text":"Figure 17 du rapport expérimental","geometry":"rect","lineWidth":0,"style":{"fontSize":17,"typeface":"Aptos","color":"#252525","alignment":"left"}}
+{"kind":"shape","id":"sh/wj6107e1","slideIndex":57,"position":{"left":270,"top":620,"width":890,"height":67},"geometry":"roundRect","fillColor":"#09065D","lineColor":"#09065D","lineWidth":0}
+{"kind":"textbox","id":"sh/xkfi9cfm","slideIndex":57,"position":{"left":300,"top":634,"width":830,"height":38},"text":"Les variations du rayonnement et du vent influencent les échanges convectifs du système.","geometry":"rect","lineWidth":0,"style":{"fontSize":18,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"image","id":"im/yx4nul07","slideIndex":57,"position":{"left":290,"top":132,"width":815,"height":470},"fit":"contain","name":"","alt":"figure-17.png"}
+{"kind":"notes","id":"nt/a8tpth","slideIndex":57,"text":""}
+{"kind":"slide","id":"sl/bw1xuj","slideIndex":58,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Résultats","textShapes":6,"backgroundColor":"rgba(255,244,187,1)"}
+{"kind":"shape","id":"sh/58vepcr2","slideIndex":58,"position":{"left":0,"top":0,"width":220,"height":720},"geometry":"rect","fillColor":"#09065D","lineColor":"#09065D","lineWidth":0}
+{"kind":"textbox","id":"sh/i54fuxsb","slideIndex":58,"position":{"left":30,"top":270,"width":165,"height":70},"text":"Résultats","geometry":"rect","lineWidth":0,"style":{"fontSize":26,"typeface":"Aptos","color":"#FFFFFF","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/36dwn2tw","slideIndex":58,"position":{"left":26,"top":110,"width":170,"height":72},"text":"Étude\nexpérimentale","geometry":"rect","lineWidth":0,"style":{"fontSize":21,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"textbox","id":"sh/sb6x0rad","slideIndex":58,"position":{"left":30,"top":435,"width":165,"height":40},"text":"Conclusion","geometry":"rect","lineWidth":0,"style":{"fontSize":21,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"textbox","id":"sh/dwfetcry","slideIndex":58,"position":{"left":270,"top":30,"width":900,"height":58},"text":"Conditions météorologiques - 2 juin 2026","geometry":"rect","lineWidth":0,"style":{"fontSize":33,"typeface":"Aptos","color":"#151515","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/q9ofyhs7","slideIndex":58,"position":{"left":273,"top":88,"width":880,"height":30},"text":"Figure 18 du rapport expérimental","geometry":"rect","lineWidth":0,"style":{"fontSize":17,"typeface":"Aptos","color":"#252525","alignment":"left"}}
+{"kind":"shape","id":"sh/0z6x4rap","slideIndex":58,"position":{"left":270,"top":620,"width":890,"height":67},"geometry":"roundRect","fillColor":"#09065D","lineColor":"#09065D","lineWidth":0}
+{"kind":"textbox","id":"sh/10zexwru","slideIndex":58,"position":{"left":300,"top":634,"width":830,"height":38},"text":"Le rayonnement augmente jusqu’en début d’après-midi, tandis que le vent fluctue.","geometry":"rect","lineWidth":0,"style":{"fontSize":18,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"image","id":"im/u5w729kn","slideIndex":58,"position":{"left":290,"top":132,"width":815,"height":470},"fit":"contain","name":"","alt":"figure-18.png"}
+{"kind":"notes","id":"nt/bw1xuj","slideIndex":58,"text":""}
+{"kind":"slide","id":"sl/frkxfe","slideIndex":59,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Résultats","textShapes":6,"backgroundColor":"rgba(255,244,187,1)"}
+{"kind":"shape","id":"sh/of2hcba5","slideIndex":59,"position":{"left":0,"top":0,"width":220,"height":720},"geometry":"rect","fillColor":"#09065D","lineColor":"#09065D","lineWidth":0}
+{"kind":"textbox","id":"sh/netg369k","slideIndex":59,"position":{"left":30,"top":270,"width":165,"height":70},"text":"Résultats","geometry":"rect","lineWidth":0,"style":{"fontSize":26,"typeface":"Aptos","color":"#FFFFFF","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/2dkfa1sz","slideIndex":59,"position":{"left":26,"top":110,"width":170,"height":72},"text":"Étude\nexpérimentale","geometry":"rect","lineWidth":0,"style":{"fontSize":21,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"textbox","id":"sh/x4by9grm","slideIndex":59,"position":{"left":30,"top":435,"width":165,"height":40},"text":"Conclusion","geometry":"rect","lineWidth":0,"style":{"fontSize":21,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"textbox","id":"sh/w32hgba1","slideIndex":59,"position":{"left":270,"top":30,"width":900,"height":58},"text":"Conditions météorologiques - 3 juin 2026","geometry":"rect","lineWidth":0,"style":{"fontSize":33,"typeface":"Aptos","color":"#151515","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/b2tg769g","slideIndex":59,"position":{"left":273,"top":88,"width":880,"height":30},"text":"Figure 19 du rapport expérimental","geometry":"rect","lineWidth":0,"style":{"fontSize":17,"typeface":"Aptos","color":"#252525","alignment":"left"}}
+{"kind":"shape","id":"sh/l8vyd0ry","slideIndex":59,"position":{"left":270,"top":620,"width":890,"height":67},"geometry":"roundRect","fillColor":"#09065D","lineColor":"#09065D","lineWidth":0}
+{"kind":"textbox","id":"sh/k7mhkvqd","slideIndex":59,"position":{"left":300,"top":634,"width":830,"height":38},"text":"Les profils confirment la répétabilité des tendances observées durant la campagne.","geometry":"rect","lineWidth":0,"style":{"fontSize":18,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"image","id":"im/7u5wvqtk","slideIndex":59,"position":{"left":290,"top":132,"width":815,"height":470},"fit":"contain","name":"","alt":"figure-19.png"}
+{"kind":"notes","id":"nt/frkxfe","slideIndex":59,"text":""}
+{"kind":"slide","id":"sl/16dxqx","slideIndex":60,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Résultats","textShapes":10,"backgroundColor":"rgba(255,244,187,1)"}
+{"kind":"shape","id":"sh/w7mlgnqt","slideIndex":60,"position":{"left":0,"top":0,"width":220,"height":720},"geometry":"rect","fillColor":"#09065D","lineColor":"#09065D","lineWidth":0}
+{"kind":"textbox","id":"sh/v6tkni98","slideIndex":60,"position":{"left":30,"top":270,"width":165,"height":70},"text":"Résultats","geometry":"rect","lineWidth":0,"style":{"fontSize":26,"typeface":"Aptos","color":"#FFFFFF","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/alkjex8n","slideIndex":60,"position":{"left":26,"top":110,"width":170,"height":72},"text":"Étude\nexpérimentale","geometry":"rect","lineWidth":0,"style":{"fontSize":21,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"textbox","id":"sh/9kb2lsri","slideIndex":60,"position":{"left":30,"top":435,"width":165,"height":40},"text":"Conclusion","geometry":"rect","lineWidth":0,"style":{"fontSize":21,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"textbox","id":"sh/8j21cnqx","slideIndex":60,"position":{"left":270,"top":30,"width":900,"height":58},"text":"Discussion comparative","geometry":"rect","lineWidth":0,"style":{"fontSize":33,"typeface":"Aptos","color":"#151515","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/nitkji9c","slideIndex":60,"position":{"left":273,"top":88,"width":880,"height":30},"text":"Interprétation des réponses thermiques observées","geometry":"rect","lineWidth":0,"style":{"fontSize":17,"typeface":"Aptos","color":"#252525","alignment":"left"}}
+{"kind":"textbox","id":"sh/mhkjadsr","slideIndex":60,"position":{"left":300,"top":175,"width":350,"height":44},"text":"Chauffe-eau solaire","geometry":"rect","lineWidth":0,"style":{"fontSize":27,"typeface":"Aptos","color":"#09065D","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/lgb2h8r6","slideIndex":60,"position":{"left":295,"top":245,"width":370,"height":200},"text":"T_Mur : 53 à 94 °C\nT_h : jusqu’à 60 °C\nÉcart T_h - T_b : jusqu’à 15 °C\nLa stratification stocke la chaleur dans le réservoir.","geometry":"rect","lineWidth":0,"style":{"fontSize":20,"typeface":"Aptos","color":"#1F1F1F","alignment":"left"}}
+{"kind":"textbox","id":"sh/0fi183al","slideIndex":60,"position":{"left":760,"top":175,"width":350,"height":44},"text":"Mur Trombe","geometry":"rect","lineWidth":0,"style":{"fontSize":27,"typeface":"Aptos","color":"#09065D","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/2dwzep8f","slideIndex":60,"position":{"left":750,"top":245,"width":370,"height":200},"text":"T_Mur : 51 à 69,5 °C\nÉcart T_h - T_b : 1 à 5 °C\nLa lame d’air assure un transfert direct, avec peu d’accumulation.\nLe potentiel du système est attendu surtout en hiver.","geometry":"rect","lineWidth":0,"style":{"fontSize":20,"typeface":"Aptos","color":"#1F1F1F","alignment":"left"}}
+{"kind":"textbox","id":"sh/3e50nu90","slideIndex":60,"position":{"left":310,"top":545,"width":800,"height":55},"text":"Le rayonnement solaire augmente les températures, tandis que le vent renforce les pertes convectives.","geometry":"rect","lineWidth":0,"style":{"fontSize":24,"typeface":"Aptos","color":"#09065D","bold":true,"alignment":"left"}}
+{"kind":"notes","id":"nt/16dxqx","slideIndex":60,"text":""}
+{"kind":"slide","id":"sl/rr1pbl","slideIndex":61,"layout":{"id":"ly/feh0f2x4","name":"Blank"},"title":"Résultats","textShapes":6,"backgroundColor":"rgba(255,244,187,1)"}
+{"kind":"shape","id":"sh/7qlsry9s","slideIndex":61,"position":{"left":0,"top":0,"width":220,"height":720},"geometry":"rect","fillColor":"#09065D","lineColor":"#09065D","lineWidth":0}
+{"kind":"textbox","id":"sh/sbet03ad","slideIndex":61,"position":{"left":30,"top":270,"width":165,"height":70},"text":"Résultats","geometry":"rect","lineWidth":0,"style":{"fontSize":26,"typeface":"Aptos","color":"#FFFFFF","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/tcnat8ry","slideIndex":61,"position":{"left":26,"top":110,"width":170,"height":72},"text":"Étude\nexpérimentale","geometry":"rect","lineWidth":0,"style":{"fontSize":21,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"textbox","id":"sh/ilcrutsb","slideIndex":61,"position":{"left":30,"top":435,"width":165,"height":40},"text":"Conclusion","geometry":"rect","lineWidth":0,"style":{"fontSize":21,"typeface":"Aptos","color":"#FFFFFF","alignment":"left"}}
+{"kind":"textbox","id":"sh/jmlsny9g","slideIndex":61,"position":{"left":270,"top":30,"width":900,"height":58},"text":"Conclusion des résultats","geometry":"rect","lineWidth":0,"style":{"fontSize":33,"typeface":"Aptos","color":"#151515","bold":true,"alignment":"left"}}
+{"kind":"textbox","id":"sh/knutw3a1","slideIndex":61,"position":{"left":273,"top":88,"width":880,"height":30},"text":"Synthèse de la campagne estivale à Gabès","geometry":"rect","lineWidth":0,"style":{"fontSize":17,"typeface":"Aptos","color":"#252525","alignment":"left"}}
+{"kind":"textbox","id":"sh/5o3ap8rm","slideIndex":61,"position":{"left":310,"top":200,"width":800,"height":270},"text":"Le chauffe-eau solaire répond efficacement au besoin d’eau chaude en été.\n\nLe mur Trombe absorbe le rayonnement et réchauffe l’air, mais son intérêt énergétique principal concerne le chauffage hivernal.\n\nAssocier les deux systèmes permet de valoriser le potentiel solaire sur l’ensemble de l’année.","geometry":"rect","lineWidth":0,"style":{"fontSize":25,"typeface":"Aptos","color":"#1F1F1F","alignment":"left"}}
+{"kind":"notes","id":"nt/rr1pbl","slideIndex":61,"text":""}

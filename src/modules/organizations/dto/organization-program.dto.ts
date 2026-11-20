@@ -17,6 +17,7 @@ import {
   MaxLength,
   Min,
   ValidateIf,
+  ValidateNested,
 } from 'class-validator';
 import { ActivityDetailsDto } from '../../trips/dto/activity.dto';
 import { OrganizationProgramType } from '../entities/organization-program.entity';
@@ -42,11 +43,16 @@ export class CreateOrganizationProgramDto {
   })
   @ValidateIf((o) => o.programType === OrganizationProgramType.ACTIVITY)
   @IsObject()
+  // Without ValidateNested/Type the nested fields were stripped and the program was saved empty.
+  @ValidateNested()
+  @Type(() => ActivityDetailsDto)
   activity?: ActivityDetailsDto;
   @ApiPropertyOptional({ type: [ActivityDetailsDto], description: 'Required for a trip program' })
   @ValidateIf((o) => o.programType === OrganizationProgramType.TRIP)
   @IsArray()
   @ArrayMaxSize(100)
+  @ValidateNested({ each: true })
+  @Type(() => ActivityDetailsDto)
   itinerary?: ActivityDetailsDto[];
   @ApiPropertyOptional({ default: false }) @IsOptional() @IsBoolean() isPublished?: boolean;
 
@@ -128,4 +134,8 @@ export class ApplyProgramDto {
   @IsOptional()
   @IsString()
   endTime?: string;
+}
+
+export class AdminPublishProgramDto {
+  @ApiProperty() @IsBoolean() isPublished: boolean;
 }

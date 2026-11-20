@@ -33,6 +33,7 @@ import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import { CurrentUser, Roles } from '../auth/decorators';
 import { CreateUserDto } from './dto/create-user.dto';
 import { QueryUserDto } from './dto/query-user.dto';
+import { AdminTripsQueryDto } from './dto/admin-trips-query.dto';
 import { SearchUsersDto, UserSearchResultDto } from './dto/search-users.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -140,6 +141,10 @@ export class UsersController {
     admins: number;
     trips: number;
     publicTrips: number;
+    disabledUsers: number;
+    newUsers30d: number;
+    newTrips30d: number;
+    linkTrips: number;
   }> {
     return this.usersService.adminOverview();
   }
@@ -148,7 +153,7 @@ export class UsersController {
   @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'List all trips, including private trips (admin)' })
   @ResponseTitle('Admin trips fetched')
-  adminTrips(@Query() query: PaginationQueryDto): Promise<Paginated<Trip>> {
+  adminTrips(@Query() query: AdminTripsQueryDto): Promise<Paginated<Trip>> {
     return this.usersService.adminTrips(query);
   }
 

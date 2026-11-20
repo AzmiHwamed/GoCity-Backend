@@ -66,4 +66,14 @@ export class TripExpense extends BaseEntity {
   @ApiProperty({ example: false })
   @Column({ name: 'is_hotel_stay', default: false })
   isHotelStay: boolean;
+
+  /** Hotel stay priced per night: lets the total follow the trip when its dates change. */
+  @ApiPropertyOptional({ example: 85, nullable: true })
+  @Column({ name: 'price_per_night', type: 'decimal', precision: 12, scale: 2, nullable: true, transformer: decimalTransformer })
+  pricePerNight: number | null;
+
+  /** True when the number of nights came from the trip dates (not typed in by the user). */
+  @ApiProperty({ example: true })
+  @Column({ name: 'auto_nights', default: false })
+  autoNights: boolean;
 }
