@@ -171,11 +171,27 @@ export class ExpenseSummaryDto {
   byPayer: PayerTotalDto[];
   @ApiProperty({ type: [String], example: ['EUR'], description: 'Currencies used (not converted)' })
   currencies: string[];
-  @ApiProperty({ example: 'EUR', description: "The trip's currency: every total above is in it" })
+  @ApiProperty({ example: 'USD', description: 'Display currency: every total above (budget included) is converted into it' })
   currency: string;
+  @ApiProperty({ example: 'EUR', description: "The trip's own currency (budget and activity costs are set in it)" })
+  tripCurrency: string;
+  @ApiPropertyOptional({ example: '2026-11-30', nullable: true, description: 'Date of the exchange rates used (null when nothing was converted)' })
+  rateDate: string | null;
   @ApiProperty({
-    example: [{ currency: 'USD', total: 20 }],
-    description: 'Expenses in other currencies, kept out of the totals because they are not converted',
+    example: [{ id: 12, amount: 107.4 }],
+    description: 'Each expense in the display currency (amount null when its currency has no exchange rate)',
+  })
+  converted: { id: number; amount: number | null }[];
+  @ApiProperty({
+    example: [{ currency: 'XYZ', total: 20 }],
+    description: 'Expenses in currencies with no exchange rate, kept out of the totals',
   })
   otherCurrencies: { currency: string; total: number }[];
+}
+
+export class ExpenseSummaryQueryDto {
+  @ApiPropertyOptional({ example: 'USD', description: "Show totals in this currency (default: the viewer's preferred currency)" })
+  @IsOptional()
+  @Matches(/^[A-Za-z]{3}$/, { message: 'currency must be a 3-letter code' })
+  currency?: string;
 }

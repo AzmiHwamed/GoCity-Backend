@@ -3,6 +3,7 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcryptjs';
@@ -28,6 +29,8 @@ import {
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { User, UserRole } from './entities/user.entity';
+import { CurrencyService } from '../currency/currency.service';
+import { TranslationService } from '../translation/translation.service';
 
 export const SALT_ROUNDS = 10;
 
@@ -45,6 +48,8 @@ export class UsersService {
     @InjectRepository(Interest)
     private readonly interests: Repository<Interest>,
     private readonly mediaService: MediaService,
+    @Optional() private readonly currency?: CurrencyService,
+    @Optional() private readonly translation?: TranslationService,
   ) {}
 
   async create(dto: CreateUserDto, isActive = true): Promise<User> {
@@ -107,7 +112,18 @@ export class UsersService {
     linkTrips: number;
   }> {
     const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
-    const [users, travellers, agencies, admins, trips, publicTrips, disabledUsers, newUsers30d, newTrips30d, linkTrips] = await Promise.all([
+    const [
+      users,
+      travellers,
+      agencies,
+      admins,
+      trips,
+      publicTrips,
+      disabledUsers,
+      newUsers30d,
+      newTrips30d,
+      linkTrips,
+    ] = await Promise.all([
       this.usersRepository.count(),
       this.usersRepository.count({ where: { role: UserRole.USER } }),
       this.usersRepository.count({ where: { role: UserRole.ORGANIZATION } }),
@@ -119,19 +135,41 @@ export class UsersService {
       this.trips.count({ where: { createdAt: MoreThanOrEqual(since) } }),
       this.trips.count({ where: { visibility: TripVisibility.LINK } }),
     ]);
-    return { users, travellers, agencies, admins, trips, publicTrips, disabledUsers, newUsers30d, newTrips30d, linkTrips };
+    return {
+      users,
+      travellers,
+      agencies,
+      admins,
+      trips,
+      publicTrips,
+      disabledUsers,
+      newUsers30d,
+      newTrips30d,
+      linkTrips,
+    };
   }
 
   /** All trips, including private ones, for platform administration only. */
   async adminTrips(query: AdminTripsQueryDto): Promise<Paginated<Trip>> {
-    const qb = this.trips.createQueryBuilder('trip').leftJoinAndSelect('trip.owner', 'owner').orderBy('trip.createdAt', 'DESC').skip(query.skip).take(query.limit);
-    if (query.visibility) qb.andWhere('trip.visibility = :visibility', { visibility: query.visibility });
+    const qb = this.trips
+      .createQueryBuilder('trip')
+      .leftJoinAndSelect('trip.owner', 'owner')
+      .orderBy('trip.createdAt', 'DESC')
+      .skip(query.skip)
+      .take(query.limit);
+    if (query.visibility)
+      qb.andWhere('trip.visibility = :visibility', { visibility: query.visibility });
     const search = query.search?.trim();
-    if (search) qb.andWhere(new Brackets((w) => w
-      .where('trip.name LIKE :q', { q: `%${search}%` })
-      .orWhere('trip.city LIKE :q')
-      .orWhere("CONCAT(owner.firstName, ' ', owner.lastName) LIKE :q")
-      .orWhere('owner.email LIKE :q')));
+    if (search)
+      qb.andWhere(
+        new Brackets((w) =>
+          w
+            .where('trip.name LIKE :q', { q: `%${search}%` })
+            .orWhere('trip.city LIKE :q')
+            .orWhere("CONCAT(owner.firstName, ' ', owner.lastName) LIKE :q")
+            .orWhere('owner.email LIKE :q'),
+        ),
+      );
     const [items, total] = await qb.getManyAndCount();
     return new Paginated(items, total, query.page, query.limit);
   }
@@ -209,6 +247,30 @@ export class UsersService {
     return this.usersRepository.findOne({ where: { id } });
   }
 
+  /** Used at the protected API boundary; includes the normally hidden Core link. */
+  findByIdWithTravelerCoreSubject(id: number): Promise<User | null> {
+    return this.usersRepository
+      .createQueryBuilder('user')
+      .addSelect('user.travelerCoreSubject')
+      .where('user.id = :id', { id })
+      .getOne();
+  }
+
+  /** The account linked to this Facebook user id, if any. */
+  findByFacebookId(facebookId: string): Promise<User | null> {
+    return this.usersRepository.findOne({ where: { facebookId } });
+  }
+
+  /** The Facebook id linked to this account (hidden column). */
+  async facebookIdOf(id: number): Promise<string | null> {
+    const row = await this.usersRepository.createQueryBuilder('user').select('user.id').addSelect('user.facebookId').where('user.id = :id', { id }).getOne();
+    return row?.facebookId ?? null;
+  }
+
+  async linkFacebook(id: number, facebookId: string): Promise<void> {
+    await this.usersRepository.update(id, { facebookId });
+  }
+
   findByEmail(email: string): Promise<User | null> {
     return this.usersRepository.findOne({ where: { email } });
   }
@@ -251,7 +313,27 @@ export class UsersService {
   ): Promise<User> {
     const user = await this.findOne(id);
     if (avatar) this.mediaService.assertValidImage(avatar);
-    const { organizationName, interests, homeAirportCode, ...rest } = dto;
+    const {
+      organizationName,
+      interests,
+      homeAirportCode,
+      preferredCurrency,
+      preferredLanguage,
+      ...rest
+    } = dto;
+    if (preferredCurrency != null) {
+      if (this.currency && !(await this.currency.isSupported(preferredCurrency))) {
+        throw new BadRequestException(`Unsupported currency: ${preferredCurrency}`);
+      }
+      user.preferredCurrency = preferredCurrency;
+    }
+    if (preferredLanguage != null) {
+      const code = this.translation
+        ? await this.translation.normalizeLanguage(preferredLanguage)
+        : preferredLanguage;
+      if (!code) throw new BadRequestException(`Unsupported language: ${preferredLanguage}`);
+      user.preferredLanguage = code;
+    }
     Object.assign(
       user,
       Object.fromEntries(Object.entries(rest).filter(([, value]) => value != null)),

@@ -192,6 +192,11 @@ export class MediaService {
     }
   }
 
+  /** Deletes stored files whose rows are already gone (e.g. removed inside a transaction). */
+  async deleteStoredFiles(filenames: string[]): Promise<void> {
+    await Promise.all(filenames.map((filename) => this.deleteFile(filename)));
+  }
+
   private async deleteFile(filename: string): Promise<void> {
     try {
       await unlink(join(this.uploadDir, basename(filename)));

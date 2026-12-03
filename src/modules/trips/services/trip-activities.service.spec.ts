@@ -10,7 +10,7 @@ import { TripActivitiesService } from './trip-activities.service';
 
 describe('TripActivitiesService.copyTo', () => {
   let service: TripActivitiesService;
-  const me = { id: 1, email: 'me@x.com', role: UserRole.USER };
+  const me = { id: 1, email: 'me@x.com', role: UserRole.USER, travelerCoreSubject: 'core-subject-1' };
   const source = Object.assign(new TripActivity(), {
     id: 5,
     tripId: 10,

@@ -28,6 +28,7 @@ import {
   CreateExpenseDto,
   ExpenseQueryDto,
   ExpenseSummaryDto,
+  ExpenseSummaryQueryDto,
   HotelSuggestionsQueryDto,
   SetHotelDto,
   UpdateExpenseDto,
@@ -102,12 +103,18 @@ export class TripExpensesController {
   @TripRole(TripMemberRole.VIEWER)
   @ApiOperation({
     summary: 'Spending totals: overall, per person, by category, by who paid, vs budget',
-    description: 'Activity costs are included under "activity"; nothing is counted twice.',
+    description:
+      'Activity costs are included under "activity"; nothing is counted twice. Every amount is converted ' +
+      "into ?currency=XXX, else the viewer's preferred currency, else the trip currency (latest rates).",
   })
   @ApiOkResponse({ type: ExpenseSummaryDto })
   @ResponseTitle('Expense summary fetched')
-  summary(@Param('tripId', ParseIntPipe) tripId: number): Promise<ExpenseSummaryDto> {
-    return this.expenses.summary(tripId);
+  summary(
+    @Param('tripId', ParseIntPipe) tripId: number,
+    @CurrentUser('id') userId: number,
+    @Query() query: ExpenseSummaryQueryDto,
+  ): Promise<ExpenseSummaryDto> {
+    return this.expenses.summary(tripId, userId, query.currency);
   }
 
   @Get('expenses')

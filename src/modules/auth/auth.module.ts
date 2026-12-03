@@ -13,13 +13,17 @@ import { AuthService } from './auth.service';
 import { RefreshToken } from './entities/refresh-token.entity';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { TokensService } from './tokens.service';
+import { TravelerCoreModule } from '../traveler-core/traveler-core.module';
+import { TravelerCoreSsoService } from './traveler-core-sso.service';
+import { User } from '../users/entities/user.entity';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([RefreshToken]),
+    TypeOrmModule.forFeature([RefreshToken, User]),
     UsersModule,
     LegalModule,
     MailModule,
+    TravelerCoreModule,
     PassportModule,
     // In-memory store: OTPs and reset tokens are lost on restart and not shared between
     // instances. Swap in a Redis store for production deployments with more than one instance.
@@ -33,6 +37,6 @@ import { TokensService } from './tokens.service';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, TokensService, JwtStrategy],
+  providers: [AuthService, TokensService, JwtStrategy, TravelerCoreSsoService],
 })
 export class AuthModule {}

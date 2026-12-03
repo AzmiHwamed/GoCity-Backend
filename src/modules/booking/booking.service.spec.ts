@@ -64,11 +64,26 @@ describe('BookingService', () => {
         : null,
     ),
     search: jest.fn(),
+    airport: jest.fn(async (): Promise<unknown> => null),
     matchCity: jest.fn(async () => lisbon),
   };
   const places = { placePhotos: jest.fn(async () => [photo]) };
   const access = { assertCanView: jest.fn() };
   const airalo = { plans: jest.fn(async (): Promise<unknown[]> => []) };
+  // Tracked links are tested in partner-links.service.spec.ts; here they stay as they are.
+  const links = {
+    link: (u: string, ctx: { screen: string }) => (ctx?.screen === 'app' ? `go(app):${u}` : u),
+    offers: (o: unknown) => o,
+    esims: (l: unknown) => l,
+    partnerOf: (u: string) =>
+      /^https:\/\/([\w-]+\.)*(aviasales\.app|apps\.apple\.com|play\.google\.com|tp\.media)\//.test(
+        u,
+      )
+        ? 'x'
+        : null,
+  };
+  // GraphQL extras are tested in flight-details.service.spec.ts; none here.
+  const flightDetails = { lookup: async () => async () => null };
   const plansRepo = {
     find: jest.fn(async (): Promise<unknown[]> => []),
     findOne: jest.fn(),
@@ -88,6 +103,8 @@ describe('BookingService', () => {
       places as never,
       access as never,
       airalo as never,
+      links as never,
+      flightDetails as never,
       plansRepo as never,
       members as never,
       users as never,
@@ -120,7 +137,7 @@ describe('BookingService', () => {
     expect(r.route).toMatchObject({ origin: paris, destination: lisbon, adults: 1 });
     expect(r.destinationPhotos).toEqual([photo]);
     expect(places.placePhotos).toHaveBeenCalledWith('Lisbon, Portugal', 5);
-    expect(r.offers[0]).toEqual({
+    expect(r.offers[0]).toMatchObject({
       price: 89,
       currency: 'EUR',
       airline: {
@@ -152,7 +169,11 @@ describe('BookingService', () => {
       one_way: 'false',
       sorting: 'price',
       currency: 'eur',
-      token: 'secret-token',
+    });
+    // The token goes in a header, never in the URL.
+    expect(url.searchParams.has('token')).toBe(false);
+    expect((fetchMock.mock.calls[0][1] as RequestInit).headers).toMatchObject({
+      'X-Access-Token': 'secret-token',
     });
     expect(JSON.stringify(r)).not.toContain('secret-token');
   });
@@ -184,8 +205,9 @@ describe('BookingService', () => {
       destinationPhotos: [photo],
     });
     expect(noToken.message).toContain('TRAVELPAYOUTS_TOKEN');
-    expect(noToken.searchUrl).toBe(
-      'https://www.aviasales.com/search?origin=PAR&destination=LIS&depart_date=2026-12-01&adults=1&return_date=2026-12-08&marker=12345',
+    // Past days in the link become today (Aviasales can't search them).
+    expect(noToken.searchUrl).toMatch(
+      /^https:\/\/www\.aviasales\.com\/search\?origin=PAR&destination=LIS&depart_date=\d{4}-\d{2}-\d{2}&adults=1&return_date=\d{4}-\d{2}-\d{2}&marker=12345$/,
     );
     expect(fetchMock).not.toHaveBeenCalled();
 
@@ -373,7 +395,7 @@ describe('BookingService', () => {
   });
 
   describe('trip defaults', () => {
-    const me = { id: 1, email: 'me@x.com', role: UserRole.USER };
+    const me = { id: 1, email: 'me@x.com', role: UserRole.USER, travelerCoreSubject: 'core-1' };
     it('matches the destination from the trip city and prefills dates and travellers', async () => {
       access.assertCanView.mockResolvedValueOnce({
         id: 10,
@@ -498,5 +520,109 @@ describe('BookingService', () => {
     expect(await errors({ origin: 'PARIS', destination: 'L1S', departDate: '2026-13-01' })).toEqual(
       ['origin', 'destination', 'departDate'],
     );
+  });
+  describe('price calendar', () => {
+    // Next year's January, so no day is in the past.
+    const year = new Date().getUTCFullYear() + 1;
+    const month = `${year}-01`;
+    const grouped = {
+      success: true,
+      data: {
+        [`${month}-03`]: {
+          price: 40,
+          airline: 'FR',
+          flight_number: 1083,
+          departure_at: `${month}-03T15:25:00Z`,
+          transfers: 0,
+          link: '/search/LIS0301PAR1?t=x',
+        },
+        [`${month}-04`]: {
+          price: 31,
+          airline: 'TP',
+          flight_number: 438,
+          departure_at: `${month}-04T07:00:00Z`,
+          transfers: 0,
+          link: '/search/LIS0401PAR1?t=y',
+        },
+      },
+    };
+    const matrix = {
+      success: true,
+      data: [
+        { depart_date: `${month}-03`, value: 20 }, // grouped already has this day: ignored
+        { depart_date: `${month}-05`, value: 31, number_of_changes: 1 },
+        { depart_date: `${month}-06`, value: 25, return_date: `${month}-09` }, // round trip: ignored
+        { depart_date: `${year}-02-01`, value: 10 }, // other month: ignored
+      ],
+    };
+    const answer = () =>
+      fetchMock.mockImplementation(async (url: string) =>
+        json(String(url).includes('grouped_prices') ? grouped : matrix),
+      );
+
+    it('gives one price per day from grouped_prices, filled in by month-matrix', async () => {
+      answer();
+      const r = await service.calendar({ origin: 'LIS', destination: 'PAR', month });
+      expect(r.pricesAvailable).toBe(true);
+      expect(r.days.map((d) => [d.date.slice(8), d.price, d.cheapest])).toEqual([
+        ['03', 40, false],
+        ['04', 31, true],
+        ['05', 31, true],
+      ]);
+      expect(r.cheapestPrice).toBe(31);
+      expect(r.days[1]).toMatchObject({ flightNumber: 'TP438', transfers: 0, returnDate: null });
+      expect(r.days[1].airline?.name).toBe('TAP Air Portugal');
+      // grouped day: its ticket; month-matrix day: that day's search.
+      expect(r.days[1].bookingUrl).toBe(
+        'https://www.aviasales.com/search/LIS0401PAR1?t=y&marker=12345',
+      );
+      expect(r.days[2].bookingUrl).toContain(`depart_date=${month}-05`);
+      // Token in the header, never in the URL.
+      for (const [url, init] of fetchMock.mock.calls as [string, RequestInit][]) {
+        expect(url).not.toContain('secret-token');
+        expect(init.headers).toMatchObject({ 'X-Access-Token': 'secret-token' });
+      }
+    });
+
+    it('keeps the trip length: return date and a round-trip search link per day', async () => {
+      answer();
+      const r = await service.calendar({ origin: 'LIS', destination: 'PAR', month, tripDays: 7 });
+      expect(r.days[0]).toMatchObject({ date: `${month}-03`, returnDate: `${month}-10` });
+      expect(r.days[0].bookingUrl).toContain(`return_date=${month}-10`);
+    });
+
+    it('says so when there is no token or both sources fail', async () => {
+      delete env.TRAVELPAYOUTS_TOKEN;
+      expect(
+        (await service.calendar({ origin: 'LIS', destination: 'PAR', month })).pricesAvailable,
+      ).toBe(false);
+      env.TRAVELPAYOUTS_TOKEN = 'secret-token';
+      fetchMock.mockRejectedValue(new Error('down'));
+      const r = await service.calendar({ origin: 'LIS', destination: 'PAR', month });
+      expect(r).toMatchObject({ pricesAvailable: false, days: [] });
+    });
+  });
+
+  describe('Aviasales app link', () => {
+    it('is not available until a link from the Travelpayouts dashboard is configured', () => {
+      expect(service.appLink(null)).toEqual({
+        available: false,
+        url: null,
+        iosUrl: null,
+        androidUrl: null,
+      });
+    });
+
+    it('tracks the configured links and ignores ones that are not official hosts', () => {
+      env.AVIASALES_APP_LINK = 'https://aviasales.app/?marker=12345';
+      env.AVIASALES_APP_IOS_LINK = 'https://apps.apple.com/app/id123';
+      env.AVIASALES_APP_ANDROID_LINK = 'https://evil.example/play';
+      expect(service.appLink(null)).toEqual({
+        available: true,
+        url: 'go(app):https://aviasales.app/?marker=12345',
+        iosUrl: 'go(app):https://apps.apple.com/app/id123',
+        androidUrl: null,
+      });
+    });
   });
 });

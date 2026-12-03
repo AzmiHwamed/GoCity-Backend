@@ -9,6 +9,9 @@ import { TripMember } from '../entities/trip-member.entity';
 import { Trip } from '../entities/trip.entity';
 import { ExpenseCategory } from '../trip.enums';
 import { TripExpensesService } from './trip-expenses.service';
+import { CurrencyService } from '../../currency/currency.service';
+import { User } from '../../users/entities/user.entity';
+import { ExpenseCoreSyncService } from './expense-core-sync.service';
 
 describe('TripExpensesService', () => {
   let service: TripExpensesService;
@@ -72,6 +75,13 @@ describe('TripExpensesService', () => {
         { provide: getRepositoryToken(TripMember), useValue: members },
         { provide: getRepositoryToken(Trip), useValue: trips },
         { provide: PlacesService, useValue: places },
+        {
+          provide: ExpenseCoreSyncService,
+          useValue: { syncTrip: jest.fn().mockResolvedValue(undefined), push: jest.fn().mockResolvedValue(undefined), pushDelete: jest.fn().mockResolvedValue(undefined) },
+        },
+        // Same-currency rates only in these tests (1:1).
+        { provide: CurrencyService, useValue: { rate: jest.fn().mockResolvedValue({ rate: 1, date: '2026-11-30' }) } },
+        { provide: getRepositoryToken(User), useValue: { findOne: jest.fn().mockResolvedValue(null) } },
         {
           provide: DataSource,
           useValue: { transaction: (cb: (m: typeof em) => unknown) => cb(em) },

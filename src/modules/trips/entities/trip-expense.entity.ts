@@ -13,6 +13,7 @@ import { Trip } from './trip.entity';
  */
 @Entity('trip_expenses')
 @Index(['tripId', 'category'])
+@Index('UQ_trip_expenses_core_expense', ['coreExpenseId'], { unique: true })
 export class TripExpense extends BaseEntity {
   @ApiProperty({ example: 1 })
   @Column({ name: 'trip_id' })
@@ -76,4 +77,21 @@ export class TripExpense extends BaseEntity {
   @ApiProperty({ example: true })
   @Column({ name: 'auto_nights', default: false })
   autoNights: boolean;
+
+  /** Where it was added: null = GoCity; otherwise the app (e.g. "smarttravel"). Read-only here when set. */
+  @ApiPropertyOptional({ example: 'smarttravel', nullable: true })
+  @Column({ type: 'varchar', length: 30, nullable: true })
+  origin: string | null;
+
+  /** The shared TravelerCore expense this row mirrors, and the version last applied. */
+  @ApiPropertyOptional({ nullable: true })
+  @Column({ name: 'core_expense_id', type: 'varchar', length: 36, nullable: true })
+  coreExpenseId: string | null;
+
+  @Column({ name: 'core_expense_version', type: 'int', nullable: true })
+  coreExpenseVersion: number | null;
+
+  /** updated_at of the version last sent to TravelerCore (GoCity rows); null = not sent yet. */
+  @Column({ name: 'core_synced_at', type: 'datetime', precision: 6, nullable: true, select: false })
+  coreSyncedAt: Date | null;
 }

@@ -14,4 +14,6 @@ export interface AuthUser {
   id: number;
   email: string;
   role: UserRole;
+  /** Required Core identity for all protected GoCity business requests. */
+  travelerCoreSubject: string;
 }

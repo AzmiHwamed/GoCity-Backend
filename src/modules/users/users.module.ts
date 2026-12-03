@@ -10,15 +10,20 @@ import { UsersController } from './users.controller';
 import { UsersService } from './users.service';
 import { LegalModule } from '../legal/legal.module';
 import { AdminBootstrapService } from './admin-bootstrap.service';
+import { CurrencyModule } from '../currency/currency.module';
+import { AccountDeletionService } from './account-deletion.service';
+import { TravelerCoreModule } from '../traveler-core/traveler-core.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([User, RefreshToken, Trip, Favorite, Interest]),
     MediaModule,
     LegalModule,
+    CurrencyModule,
+    TravelerCoreModule,
   ],
   controllers: [UsersController],
-  providers: [UsersService, AdminBootstrapService],
+  providers: [UsersService, AdminBootstrapService, AccountDeletionService],
   exports: [UsersService],
 })
 export class UsersModule {}

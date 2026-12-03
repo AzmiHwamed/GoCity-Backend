@@ -15,11 +15,16 @@ import { User } from '../users/entities/user.entity';
 import { UsersService } from '../users/users.service';
 import { LegalService } from '../legal/legal.service';
 import { AuthService } from './auth.service';
+import { TravelerCoreSsoService } from './traveler-core-sso.service';
+import { TravelerCoreProfileService } from '../traveler-core/traveler-core-profile.service';
 import { CurrentUser, Public } from './decorators';
 import { Client } from './decorators/client-info.decorator';
 import { ClientInfo } from './tokens.service';
 import {
   AuthResponseDto,
+  CreateMobileHandoffDto,
+  ContinueWithTravelerCoreDto,
+  ExchangeMobileHandoffDto,
   ForgotPasswordDto,
   LoginDto,
   SocialLoginDto,
@@ -31,6 +36,7 @@ import {
   VerifyOtpResponseDto,
 } from './dto';
 import { ResponseTitle } from '../../common/response/api-response';
+import { AUTH_LIMITS, RateLimit } from '../../common/rate-limit/rate-limit.decorator';
 
 @ApiTags('Auth')
 @Controller('auth')
@@ -39,10 +45,13 @@ export class AuthController {
     private readonly authService: AuthService,
     private readonly usersService: UsersService,
     private readonly legal: LegalService,
+    private readonly travelerCore: TravelerCoreSsoService,
+    private readonly sharedProfile: TravelerCoreProfileService,
   ) {}
 
   @Public()
   @Post('register')
+  @RateLimit(AUTH_LIMITS.register, AUTH_LIMITS.sendCodeEmailMinute, AUTH_LIMITS.sendCodeEmailHour)
   @ApiOperation({ summary: 'Sign up as a user' })
   @ApiCreatedResponse({ type: MessageResponseDto })
   @ApiConflictResponse({ description: 'Email already registered' })
@@ -53,6 +62,7 @@ export class AuthController {
 
   @Public()
   @Post('register-organization')
+  @RateLimit(AUTH_LIMITS.register, AUTH_LIMITS.sendCodeEmailMinute, AUTH_LIMITS.sendCodeEmailHour)
   @ApiOperation({ summary: 'Sign up an organization account' })
   @ApiCreatedResponse({ type: MessageResponseDto })
   @ResponseTitle('Organization verification code sent')
@@ -62,6 +72,7 @@ export class AuthController {
 
   @Public()
   @Post('verify-registration')
+  @RateLimit(AUTH_LIMITS.verifyCode, AUTH_LIMITS.perAccount)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Verify an email address and activate the new account' })
   @ApiOkResponse({ type: AuthResponseDto })
@@ -71,33 +82,72 @@ export class AuthController {
     @Body() dto: VerifyOtpDto,
     @Client() client: ClientInfo,
   ): Promise<AuthResponseDto> {
-    return this.authService.verifyRegistration(dto, client);
+    // The email code just proved ownership of the email.
+    return this.authService.verifyRegistration(dto, client).then((r) => this.travelerCore.share(r, { verifiedEmail: true }));
   }
 
   @Public()
   @Post('login')
+  @RateLimit(AUTH_LIMITS.signIn, AUTH_LIMITS.perAccount)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Log in with email and password' })
   @ApiOkResponse({ type: AuthResponseDto })
   @ApiUnauthorizedResponse({ description: 'Invalid email or password' })
   @ResponseTitle('Login successful')
   login(@Body() dto: LoginDto, @Client() client: ClientInfo): Promise<AuthResponseDto> {
-    return this.authService.login(dto, client);
+    // Active GoCity accounts have a verified email (activation code).
+    return this.authService.login(dto, client).then((r) => this.travelerCore.share(r, { verifiedEmail: true, password: dto.password }));
   }
 
   @Public()
   @Post('oauth/login')
+  @RateLimit(AUTH_LIMITS.signIn)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Log in with a Firebase ID token from Google or Facebook sign-in' })
   @ApiOkResponse({ type: AuthResponseDto })
   @ApiUnauthorizedResponse({ description: 'The provider token is invalid or the provider is not configured' })
   @ResponseTitle('Login successful')
   oauthLogin(@Body() dto: SocialLoginDto, @Client() client: ClientInfo): Promise<AuthResponseDto> {
-    return this.authService.oauthLogin(dto, client);
+    // Google asserts a verified email; Facebook may not, so Facebook sign-ins are not shared.
+    return this.authService.oauthLogin(dto, client).then((r) => this.travelerCore.share(r, { verifiedEmail: dto.provider === 'google' }));
+  }
+
+  @Public()
+  @Post('traveler-core/continue')
+  @RateLimit(AUTH_LIMITS.signIn)
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Continue with the account signed in to another Traveler app',
+    description: 'Send the accessToken from TravelerCore GET /api/sso/continue. Finds the GoCity account by its TravelerCore subject, links an existing account with the same email on first use, or creates one (acceptTerms required).',
+  })
+  @ApiOkResponse({ type: AuthResponseDto })
+  @ApiUnauthorizedResponse({ description: 'The shared session is invalid, expired or signed out' })
+  @ApiConflictResponse({ description: 'The GoCity account with this email is linked to a different Traveler account' })
+  @ResponseTitle('Login successful')
+  continueWithTravelerCore(@Body() dto: ContinueWithTravelerCoreDto, @Client() client: ClientInfo): Promise<AuthResponseDto> {
+    // Core already holds this session in its cookie (rotated by /sso/continue), so nothing is shared back.
+    return this.travelerCore.continueWith(dto.accessToken, dto.acceptTerms, client);
+  }
+
+  @Post('mobile-handoff/create')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Create a one-time code to continue in the other native Traveler app' })
+  createMobileHandoff(@CurrentUser('id') userId: number, @Body() dto: CreateMobileHandoffDto) {
+    return this.travelerCore.createMobileHandoff(userId, dto.targetClient);
+  }
+
+  @Public()
+  @Post('mobile-handoff/exchange')
+  @RateLimit(AUTH_LIMITS.signIn)
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Exchange a one-time code delivered by the SmartTravel App/Universal Link' })
+  exchangeMobileHandoff(@Body() dto: ExchangeMobileHandoffDto, @Client() client: ClientInfo): Promise<AuthResponseDto> {
+    return this.travelerCore.exchangeMobileHandoff(dto.code, dto.acceptTerms, client);
   }
 
   @Public()
   @Post('refresh')
+  @RateLimit(AUTH_LIMITS.session)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Get a new access token with your refresh token',
@@ -115,6 +165,7 @@ export class AuthController {
 
   @Public()
   @Post('logout')
+  @RateLimit(AUTH_LIMITS.session)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Log out this device',
@@ -142,6 +193,8 @@ export class AuthController {
   @ApiOkResponse({ type: User })
   @ResponseTitle('Current user fetched')
   async me(@CurrentUser('id') userId: number): Promise<User> {
+    // Pick up profile changes made in SmartTravel (shared through TravelerCore).
+    await this.sharedProfile.pull(userId);
     const user = await this.usersService.findOne(userId);
     user.legal = await this.legal.status(userId);
     return user;
@@ -168,6 +221,7 @@ export class AuthController {
 
   @Public()
   @Post('forgot-password')
+  @RateLimit(AUTH_LIMITS.sendCodeIp, AUTH_LIMITS.sendCodeEmailMinute, AUTH_LIMITS.sendCodeEmailHour)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Reset step 1: email a 6-digit code' })
   @ApiOkResponse({ type: MessageResponseDto })
@@ -178,6 +232,7 @@ export class AuthController {
 
   @Public()
   @Post('verify-otp')
+  @RateLimit(AUTH_LIMITS.verifyCode, AUTH_LIMITS.perAccount)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Reset step 2: verify the code and get a reset token' })
   @ApiOkResponse({ type: VerifyOtpResponseDto })
@@ -189,6 +244,7 @@ export class AuthController {
 
   @Public()
   @Post('reset-password')
+  @RateLimit(AUTH_LIMITS.verifyCode, AUTH_LIMITS.perAccount)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Reset step 3: set a new password with the reset token' })
   @ApiOkResponse({ type: MessageResponseDto })

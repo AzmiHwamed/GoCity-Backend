@@ -13,6 +13,12 @@ async function bootstrap() {
   const config = app.get(ConfigService);
   const logger = new Logger('Bootstrap');
 
+  // Client IPs (used by the rate limiter) come from the socket unless the API runs behind a known
+  // reverse proxy: then set TRUST_PROXY (e.g. "loopback" for nginx on the same host, or the proxy's
+  // IP/subnet) so X-Forwarded-For is used. Never trusted by default, so clients can't spoof it.
+  const trustProxy = config.get<string>('TRUST_PROXY');
+  if (trustProxy) app.set('trust proxy', trustProxy);
+
   // Allows frontend apps on another origin to display uploaded images.
   app.use(
     helmet({
@@ -27,9 +33,7 @@ async function bootstrap() {
     }),
   );
 
-  app.enableCors({
-    origin: config.get<string>('app.corsOrigin'),
-  });
+  app.enableCors();
 
   app.setGlobalPrefix(config.get<string>('app.apiPrefix', 'api'));
   app.enableVersioning({

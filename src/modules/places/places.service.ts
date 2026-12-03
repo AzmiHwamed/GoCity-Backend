@@ -428,7 +428,8 @@ export class PlacesService {
   }
 
   private getPlace(placeId: string, lang: string, fields: string[]): Promise<GooglePlace> {
-    if (!/^[\w-]+$/.test(placeId)) throw new NotFoundException('Place not found');
+    // `demo-…` ids come from the demo seed data (seed-demo.ts) and are not real Google places.
+    if (!/^[\w-]+$/.test(placeId) || placeId.startsWith('demo-')) throw new NotFoundException('Place not found');
     const key = `places:place:${lang}:${placeId}:${fields.join(',')}`;
     return this.cached(key, DETAILS_TTL_MS, async () => {
       const res = await this.request(

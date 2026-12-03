@@ -6,6 +6,26 @@ import { AirlineDto, FlightPlaceDto } from './dto';
 const DATA_URL = 'https://api.travelpayouts.com/data/en';
 const AUTOCOMPLETE_URL = 'https://autocomplete.travelpayouts.com/places2';
 const TIMEOUT_MS = 15000;
+/** Common aircraft that planes.json (an old list) doesn't have yet. */
+const NEWER_AIRCRAFT: Record<string, string> = {
+  '221': 'Airbus A220-100',
+  '223': 'Airbus A220-300',
+  '31N': 'Airbus A319neo',
+  '32N': 'Airbus A320neo',
+  '32Q': 'Airbus A321neo',
+  '338': 'Airbus A330-800neo',
+  '339': 'Airbus A330-900neo',
+  '359': 'Airbus A350-900',
+  '351': 'Airbus A350-1000',
+  '7M7': 'Boeing 737 MAX 7',
+  '7M8': 'Boeing 737 MAX 8',
+  '7M9': 'Boeing 737 MAX 9',
+  '788': 'Boeing 787-8',
+  '789': 'Boeing 787-9',
+  '781': 'Boeing 787-10',
+  '290': 'Embraer E190-E2',
+  '295': 'Embraer E195-E2',
+};
 const DATA_TTL_MS = 24 * 60 * 60 * 1000;
 const SEARCH_TTL_MS = 24 * 60 * 60 * 1000;
 
@@ -62,6 +82,9 @@ export class TravelpayoutsDataService {
     airlines: Map<string, TpAirline>;
   } | null = null;
   private loadedAt = 0;
+  private planes: Map<string, string> | null = null;
+  private planesAt = 0;
+  private planesLoading: Promise<void> | null = null;
   private loading: Promise<void> | null = null;
 
   constructor(@Inject(CACHE_MANAGER) private readonly cache: Cache) {}
@@ -84,6 +107,15 @@ export class TravelpayoutsDataService {
     return this.toPlace(airport, 'airport', itsCity, airport);
   }
 
+  /** An airport code from a flight (BVA → Beauvais-Tille Airport, city Paris); falls back to place(). */
+  async airport(code: string): Promise<FlightPlaceDto | null> {
+    const data = await this.load();
+    const airport = data?.airports.get(code.toUpperCase());
+    if (!airport) return this.place(code);
+    const city = airport.city_code ? (data!.cities.get(airport.city_code) ?? null) : null;
+    return this.toPlace(airport, 'airport', city, airport);
+  }
+
   async airline(code?: string | null): Promise<AirlineDto | null> {
     if (!code) return null;
     const data = await this.load();
@@ -93,6 +125,32 @@ export class TravelpayoutsDataService {
       name: a?.name_translations?.en || a?.name || code.toUpperCase(),
       logoUrl: airlineLogo(code.toUpperCase()),
     };
+  }
+
+  /** Aircraft name for an IATA aircraft code (73H → Boeing 737-800); null when unknown. */
+  async aircraft(code?: string | null): Promise<string | null> {
+    if (!code) return null;
+    if (!this.planes || Date.now() - this.planesAt > DATA_TTL_MS) {
+      this.planesLoading ??= (async () => {
+        const rows = await this.fetchJson<{ code?: string; name?: string }[]>(
+          `${DATA_URL}/planes.json`,
+        );
+        if (rows) {
+          this.planes = new Map(
+            rows.filter((r) => r.code && r.name).map((r) => [r.code!.toUpperCase(), r.name!]),
+          );
+          this.planesAt = Date.now();
+        }
+      })().finally(() => (this.planesLoading = null));
+      await this.planesLoading;
+    }
+    const c = code.toUpperCase();
+    // "Airbus Industrie A320" -> "Airbus A320", "Boeing 737-800 With Winglets" -> "Boeing 737-800".
+    return (
+      NEWER_AIRCRAFT[c] ??
+      this.planes?.get(c)?.replace(/ Industrie(?= )| With Winglets$/gi, '') ??
+      null
+    );
   }
 
   /** Cities and airports matching what the user typed ("lisb" → Lisbon LIS). */

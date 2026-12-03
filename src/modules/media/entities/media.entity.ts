@@ -12,6 +12,8 @@ export enum MediaType {
   COVER = 'cover',
   DOCUMENT = 'document',
   PROGRAM = 'program',
+  /** A photo posted in a program's group chat (entityId = program id). */
+  CHAT = 'chat',
   OTHER = 'other',
 }
 

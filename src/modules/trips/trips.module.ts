@@ -1,4 +1,8 @@
 import { Module } from '@nestjs/common';
+import { User } from '../users/entities/user.entity';
+import { TripCoreSyncService } from './services/trip-core-sync.service';
+import { ExpenseCoreSyncService } from './services/expense-core-sync.service';
+import { SharedTripsController } from './controllers/shared-trips.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { MailModule } from '../mail/mail.module';
 import { MediaModule } from '../media/media.module';
@@ -25,6 +29,7 @@ import { TripMember } from './entities/trip-member.entity';
 import { TripExpense } from './entities/trip-expense.entity';
 import { TripTip } from './entities/trip-tip.entity';
 import { Trip } from './entities/trip.entity';
+import { CoreSyncOutbox } from './entities/core-sync-outbox.entity';
 import { Media } from '../media/entities/media.entity';
 import { TripActivitiesService } from './services/trip-activities.service';
 import { TripIdeasService } from './services/trip-ideas.service';
@@ -43,14 +48,19 @@ import { TripChatRead } from './entities/trip-chat-read.entity';
 import { TripMessagesController } from './controllers/trip-messages.controller';
 import { TripMessagesService } from './services/trip-messages.service';
 import { TripChatGateway } from './trip-chat.gateway';
+import { ProgramStopsController } from './program-stops/program-stops.controller';
+import { ProgramStopsService } from './program-stops/program-stops.service';
 import { ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { AuthConfig } from '../../config/auth.config';
+import { TravelerCoreModule } from '../traveler-core/traveler-core.module';
+import { CurrencyModule } from '../currency/currency.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([
       Trip,
+      CoreSyncOutbox,
       TripMember,
       TripInvitation,
       TripActivity,
@@ -63,6 +73,7 @@ import { AuthConfig } from '../../config/auth.config';
       OrganizationProgram,
       TripMessage,
       TripChatRead,
+      User,
     ]),
     JwtModule.registerAsync({
       inject: [ConfigService],
@@ -73,6 +84,8 @@ import { AuthConfig } from '../../config/auth.config';
     MediaModule,
     PlacesModule,
     NotificationsModule,
+    TravelerCoreModule,
+    CurrencyModule, // expense totals in the viewer's currency
   ],
   controllers: [
     TripsController,
@@ -86,6 +99,8 @@ import { AuthConfig } from '../../config/auth.config';
     TripGalleryController,
     TripExpensesController,
     TripMessagesController,
+    ProgramStopsController,
+    SharedTripsController,
   ],
   providers: [
     TripAccessService,
@@ -100,6 +115,9 @@ import { AuthConfig } from '../../config/auth.config';
     TripIdeasService,
     TripMessagesService,
     TripChatGateway,
+    ProgramStopsService,
+    TripCoreSyncService,
+    ExpenseCoreSyncService,
   ],
   // For features that live inside a trip (e.g. chat): reuse @TripRole + TripRoleGuard.
   exports: [TripAccessService, TripRoleGuard, TypeOrmModule],

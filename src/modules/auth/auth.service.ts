@@ -2,6 +2,7 @@ import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import {
   ForbiddenException,
   BadRequestException,
+  ConflictException,
   Inject,
   Injectable,
   Logger,
@@ -124,7 +125,30 @@ export class AuthService {
       : dto.provider === 'google'
         ? await this.googleProfile(dto.googleIdToken)
         : await this.facebookProfile(dto.facebookAccessToken);
-    let user = await this.usersService.findByEmail(profile.email);
+    // Facebook: the account is found by its Facebook id. Matching by email is only safe when the
+    // provider says the email is verified, which Facebook doesn't; then the account's password is
+    // required once to connect Facebook to it (otherwise anyone with a Facebook account showing that
+    // email could take the account over).
+    let user = profile.facebookId ? await this.usersService.findByFacebookId(profile.facebookId) : null;
+    if (!user) {
+      user = await this.usersService.findByEmail(profile.email);
+      if (user && profile.facebookId) {
+        const linkedId = await this.usersService.facebookIdOf(user.id);
+        if (linkedId && linkedId !== profile.facebookId) {
+          throw new ConflictException('This Go City account is connected to a different Facebook account. Sign in with your email and password.');
+        }
+        if (!profile.emailVerified) {
+          if (!dto.password) {
+            throw new ConflictException('An account with this email already exists. Enter its Go City password to connect Facebook to it. If you never set a password, use “Forgot password” first.');
+          }
+          const owner = await this.usersService.findByEmailWithPassword(profile.email);
+          if (!owner || !(await bcrypt.compare(dto.password, owner.password))) {
+            throw new UnauthorizedException('Invalid email or password');
+          }
+        }
+        await this.usersService.linkFacebook(user.id, profile.facebookId);
+      }
+    }
     if (!user) {
       if (!dto.acceptTerms) {
         throw new BadRequestException('Accept the Terms of Use and Privacy Policy to create an account');
@@ -136,11 +160,20 @@ export class AuthService {
         // A random unusable password keeps the existing user schema and password-login policy intact.
         password: randomBytes(32).toString('hex'),
       });
+      if (profile.facebookId) await this.usersService.linkFacebook(user.id, profile.facebookId);
       await this.legal.accept(user.id);
     }
     if (!user.isActive) throw new UnauthorizedException('This account is disabled');
     await this.requireTermsAcceptance(user.id, dto.acceptTerms);
     return this.issueToken(await this.usersService.findOne(user.id), client);
+  }
+
+  /** Signs in a user resolved by another trusted flow (TravelerCore "Continue as …"). */
+  async signInAs(userId: number, acceptTerms: boolean | undefined, client?: ClientInfo): Promise<AuthResponseDto> {
+    const user = await this.usersService.findOne(userId);
+    if (!user.isActive) throw new UnauthorizedException('This account is disabled');
+    await this.requireTermsAcceptance(user.id, acceptTerms);
+    return this.issueToken(user, client);
   }
 
   /**
@@ -263,7 +296,14 @@ export class AuthService {
       ) {
         throw new UnauthorizedException('Invalid Firebase identity');
       }
-      return this.profile(decoded.email, decoded.name, undefined);
+      if (provider === 'google') return this.profile(decoded.email, decoded.name, undefined);
+      // The Facebook user id Firebase verified (falls back to the Firebase uid, also stable per person).
+      const facebookUid = (decoded.firebase?.identities?.['facebook.com'] as string[] | undefined)?.[0];
+      return {
+        ...this.profile(decoded.email, decoded.name, undefined),
+        facebookId: `fb:${facebookUid ?? `firebase-${decoded.uid}`}`,
+        emailVerified: decoded.email_verified === true,
+      };
     } catch (error) {
       if (error instanceof UnauthorizedException) throw error;
       throw new UnauthorizedException('Invalid Firebase token');
@@ -305,11 +345,12 @@ export class AuthService {
       `https://graph.facebook.com/me?fields=id,name,first_name,last_name,email&access_token=${encodeURIComponent(accessToken)}`,
     );
     const data = (await response.json().catch(() => null)) as Record<string, string> | null;
-    if (!response.ok || !data?.email) throw new UnauthorizedException('Facebook did not provide an email address');
-    return this.profile(data.email, data.first_name ?? data.name, data.last_name);
+    if (!response.ok || !data?.email || !data.id) throw new UnauthorizedException('Facebook did not provide an email address');
+    // Graph doesn't say whether the email is verified: never trust it to match an existing account.
+    return { ...this.profile(data.email, data.first_name ?? data.name, data.last_name), facebookId: `fb:${data.id}`, emailVerified: false };
   }
 
-  private profile(email: string, firstName?: string, lastName?: string) {
+  private profile(email: string, firstName?: string, lastName?: string): { email: string; firstName: string; lastName: string; facebookId?: string; emailVerified?: boolean } {
     const parts = (firstName ?? '').trim().split(/\s+/);
     return {
       email: email.trim().toLowerCase(),

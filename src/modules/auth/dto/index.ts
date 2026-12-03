@@ -80,6 +80,15 @@ export class SocialLoginDto {
   @IsOptional()
   @IsBoolean()
   acceptTerms?: boolean;
+
+  @ApiPropertyOptional({
+    description:
+      'Go City password of the existing account with this email. Needed once to connect Facebook to an account that was not created with it.',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(128)
+  password?: string;
 }
 
 export class ForgotPasswordDto {
@@ -127,6 +136,43 @@ export class AuthResponseDto {
 
   @ApiProperty({ type: () => User })
   user: User;
+
+  @ApiPropertyOptional({ description: 'TravelerCore refresh token. The web app posts it to TravelerCore POST /api/sso/session so SmartTravel signs in automatically. Absent when TravelerCore is not configured or unavailable.' })
+  travelerCoreRefreshToken?: string;
+}
+
+export class ContinueWithTravelerCoreDto {
+  @ApiProperty({ description: 'TravelerCore access token returned by GET /api/sso/continue (called by the web app with credentials)' })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(4096)
+  accessToken: string;
+
+  @ApiPropertyOptional({ example: true, description: 'Required when this creates a new GoCity account or the current terms are not accepted yet' })
+  @IsOptional()
+  @IsBoolean()
+  acceptTerms?: boolean;
+}
+
+export class CreateMobileHandoffDto {
+  @ApiProperty({ example: 'smarttravel', description: 'Registered TravelerCore target app.' })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(64)
+  targetClient: string;
+}
+
+export class ExchangeMobileHandoffDto {
+  @ApiProperty({ description: 'Single-use code supplied by the verified SmartTravel App/Universal Link.' })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(200)
+  code: string;
+
+  @ApiPropertyOptional({ example: true, description: 'Required only if this creates a new GoCity account.' })
+  @IsOptional()
+  @IsBoolean()
+  acceptTerms?: boolean;
 }
 
 export class RefreshTokenDto {

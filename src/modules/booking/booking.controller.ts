@@ -10,25 +10,47 @@ import {
   Patch,
   Post,
   Query,
+  Req,
+  Res,
+  UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+import type { Request, Response } from 'express';
+import {
+  ApiBearerAuth,
+  ApiFoundResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiQuery,
+  ApiTags,
+} from '@nestjs/swagger';
 import { ResponseTitle } from '../../common/response/api-response';
 import { CurrentUser, Public, Roles } from '../auth/decorators';
+import { OptionalJwtAuthGuard } from '../auth/guards/optional-jwt-auth.guard';
 import { UserRole } from '../users/entities/user.entity';
 import { EsimPlan } from './entities/esim-plan.entity';
 import { AuthUser } from '../auth/interfaces/auth-user.interface';
 import { BookingService } from './booking.service';
+import { InspirationService } from './inspiration.service';
+import { PartnerLinksService } from './partner-links.service';
 import {
+  AppLinkDto,
   CreateEsimPlanDto,
   EsimListDto,
   EsimPlansQueryDto,
+  BudgetFlightsDto,
+  BudgetQueryDto,
   EsimQueryDto,
+  FlightCalendarDto,
+  FlightCalendarQueryDto,
   FlightPlaceDto,
   FlightPlacesQueryDto,
   FlightPricesDto,
   FlightPricesQueryDto,
   FlightSearchLinkDto,
   FlightSearchQueryDto,
+  InspirationDto,
+  InspirationQueryDto,
+  PartnerGoQueryDto,
   TripBookingDto,
   TripFlightsDto,
   TripFlightsQueryDto,
@@ -38,7 +60,11 @@ import {
 @ApiTags('Booking')
 @Controller('booking')
 export class BookingController {
-  constructor(private readonly booking: BookingService) {}
+  constructor(
+    private readonly booking: BookingService,
+    private readonly links: PartnerLinksService,
+    private readonly inspire: InspirationService,
+  ) {}
 
   @Public()
   @Get('flights/places')
@@ -60,8 +86,81 @@ export class BookingController {
   })
   @ApiOkResponse({ type: FlightPricesDto })
   @ResponseTitle('Flight prices fetched')
-  prices(@Query() q: FlightPricesQueryDto): Promise<FlightPricesDto> {
-    return this.booking.prices(q);
+  @UseGuards(OptionalJwtAuthGuard)
+  prices(
+    @Query() q: FlightPricesQueryDto,
+    @CurrentUser() user?: AuthUser | null,
+  ): Promise<FlightPricesDto> {
+    return this.booking.prices(q, user);
+  }
+
+  @Public()
+  @Get('flights/calendar')
+  @ApiOperation({
+    summary: 'Price calendar: cheapest price per departure day of a month',
+    description:
+      'Prices are fares travellers found recently (cached), so approximate. Days before today ' +
+      'and days without a price are left out. With tripDays: round trips of that many days. ' +
+      'Each day has a tracked partner link (screen "calendar").',
+  })
+  @ApiOkResponse({ type: FlightCalendarDto })
+  @ResponseTitle('Price calendar fetched')
+  @UseGuards(OptionalJwtAuthGuard)
+  calendar(
+    @Query() q: FlightCalendarQueryDto,
+    @CurrentUser() user?: AuthUser | null,
+  ): Promise<FlightCalendarDto> {
+    return this.booking.calendar(q, user);
+  }
+
+  @Public()
+  @Get('app-link')
+  @ApiOperation({
+    summary: 'Links to get the Aviasales app (tracked)',
+    description:
+      'Partner links from the Travelpayouts dashboard (AVIASALES_APP_LINK, _IOS_LINK, ' +
+      '_ANDROID_LINK) through /booking/go, screen "app". available=false: none configured.',
+  })
+  @ApiOkResponse({ type: AppLinkDto })
+  @ResponseTitle('App links fetched')
+  @UseGuards(OptionalJwtAuthGuard)
+  appLink(@CurrentUser() user?: AuthUser | null): AppLinkDto {
+    return this.booking.appLink(user);
+  }
+
+  @Public()
+  @Get('inspiration')
+  @ApiOperation({
+    summary: 'Where can I go? Cheapest destinations and airline deals from an origin',
+    description:
+      'Origin: the one asked for, else your home airport, else the nearest city to the IP ' +
+      'address of the request (looked up, never stored; private and local addresses are ' +
+      'skipped, so originSource is "none"). Fares were found recently (cached). Links are ' +
+      'tracked (screen "inspire").',
+  })
+  @ApiOkResponse({ type: InspirationDto })
+  @ResponseTitle('Travel ideas fetched')
+  @UseGuards(OptionalJwtAuthGuard)
+  inspiration(
+    @Query() q: InspirationQueryDto,
+    @Req() req: Request,
+    @CurrentUser() user?: AuthUser | null,
+  ): Promise<InspirationDto> {
+    // req.ip follows the TRUST_PROXY setting.
+    return this.inspire.inspiration(q, user, req.ip);
+  }
+
+  @Public()
+  @Get('inspiration/budget')
+  @ApiOperation({ summary: 'One-way flights from an origin under a budget, cheapest first' })
+  @ApiOkResponse({ type: BudgetFlightsDto })
+  @ResponseTitle('Flights under budget fetched')
+  @UseGuards(OptionalJwtAuthGuard)
+  budget(
+    @Query() q: BudgetQueryDto,
+    @CurrentUser() user?: AuthUser | null,
+  ): Promise<BudgetFlightsDto> {
+    return this.inspire.budget(q, user);
   }
 
   @Public()
@@ -69,8 +168,12 @@ export class BookingController {
   @ApiOperation({ summary: 'Partner search page for a route' })
   @ApiOkResponse({ type: FlightSearchLinkDto })
   @ResponseTitle('Flight search link created')
-  link(@Query() q: FlightSearchQueryDto): Promise<FlightSearchLinkDto> {
-    return this.booking.flightLink(q);
+  @UseGuards(OptionalJwtAuthGuard)
+  link(
+    @Query() q: FlightSearchQueryDto,
+    @CurrentUser() user?: AuthUser | null,
+  ): Promise<FlightSearchLinkDto> {
+    return this.booking.flightLink(q, user);
   }
 
   @Public()
@@ -78,8 +181,26 @@ export class BookingController {
   @ApiOperation({ summary: 'Travel eSIMs for a country (code or name), with flag and photos' })
   @ApiOkResponse({ type: EsimListDto })
   @ResponseTitle('eSIM offers fetched')
-  esims(@Query() q: EsimQueryDto): Promise<EsimListDto> {
-    return this.booking.esims(q.country);
+  @UseGuards(OptionalJwtAuthGuard)
+  esims(@Query() q: EsimQueryDto, @CurrentUser() user?: AuthUser | null): Promise<EsimListDto> {
+    return this.booking.esimsFor(q.country, user);
+  }
+
+  @Public()
+  @Get('go')
+  @ApiOperation({
+    summary: 'Open a partner link (logs the click, then redirects)',
+    description:
+      'Partner links in booking responses point here. Logs user, trip, screen, partner and offer ' +
+      '(ids only), then answers 302 to the partner page. Only signed links to allowlisted partner ' +
+      'hosts (Aviasales, Airalo, Holafly, Travelpayouts) are followed; anything else is a 400.',
+  })
+  @ApiFoundResponse({ description: 'Redirect to the partner page' })
+  async go(@Query() q: PartnerGoQueryDto, @Res() res: Response): Promise<void> {
+    const to = await this.links.go(q);
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.redirect(HttpStatus.FOUND, to);
   }
 
   @Get('trips/:tripId')

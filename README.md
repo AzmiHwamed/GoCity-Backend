@@ -51,7 +51,7 @@ See [`.env.example`](.env.example). The app refuses to start if a required varia
 | `PORT`                    | `3000`        |                                                          |
 | `API_PREFIX`              | `api`         | Global route prefix                                      |
 | `CORS_ORIGIN`             | `*`           |                                                          |
-| `APP_URL`                 | `http://localhost:3000` | Public web app URL; invite links are `<APP_URL>/invite/<code>` |
+| `APP_URL`                 | `http://localhost:5173` | Public frontend URL; invite links are `<APP_URL>/invite/<code>` |
 | `DB_HOST`                 | required      |                                                          |
 | `DB_PORT`                 | `3306`        |                                                          |
 | `DB_USERNAME`             | required      |                                                          |
@@ -74,9 +74,20 @@ See [`.env.example`](.env.example). The app refuses to start if a required varia
 | `MAX_FILE_SIZE_MB`        | `5`           | Upload size limit                                        |
 | `MAX_TRIP_IMAGES`         | `30`          | Images per trip gallery                                  |
 | `GOOGLE_PLACES_API_KEY`   | empty         | Google Places API (New) key; empty = places endpoints off |
+| `TRAVELPAYOUTS_TOKEN`     | empty         | Travelpayouts API token (flight prices, calendar, ideas); sent in the `X-Access-Token` header only |
+| `TRAVELPAYOUTS_MARKER`    | empty         | Your Travelpayouts marker; added to Aviasales links as `marker=<marker>.<sub_id>` |
+| `AVIASALES_APP_LINK` / `AVIASALES_APP_IOS_LINK` / `AVIASALES_APP_ANDROID_LINK` | empty | Aviasales app partner links from the Travelpayouts dashboard (Aviasales program > Tools > Links). Empty = no "Get the app" banner |
+| `AIRALO_CLIENT_ID` / `AIRALO_CLIENT_SECRET` / `AIRALO_API_URL` | empty | Airalo Partner API for live eSIM plans; empty = admin-listed plans |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | empty  | Only used by `npm run seed:admin`                        |
 | `SWAGGER_ENABLED`         | `true`        | Set `false` to hide docs in production                   |
 | `SWAGGER_PATH`            | `docs`        |                                                          |
+| `TRAVELER_CORE_URL`       | empty         | TravelerCore origin **without** `/api` (e.g. `http://localhost:3002`). Empty = no SSO, shared profile, wallet or trip sync |
+| `TRAVELER_CORE_CLIENT`    | empty         | This app's credential from Core's `TRAVELER_CORE_CLIENTS` (`gocity:<secret>`). Server-side only |
+| `API_PUBLIC_URL`          | `http://localhost:<PORT>` | Public origin of this API; makes avatar and cover URLs absolute when shared with SmartTravel |
+| `MOYASAR_BASE_URL` / `MOYASAR_SECRET_KEY` | empty | Moyasar API and secret key (program fees and Traveler token purchases) |
+| `MOYASAR_CALLBACK_URL`    | empty         | Must be `https://<api-host>/api/v1/payments/moyasar/callback` and reachable by Moyasar |
+| `APP_BASE_URL` / `MOYASAR_RETURN_URL` | `APP_URL` | Web app (checkouts return to `/payment-result` or `/tokens`) / mobile return URL |
+| `MOYASAR_CURRENCIES`      | `SAR`         | Currencies Moyasar may charge in, comma-separated (first is the default) |
 
 ## Roles
 
@@ -385,6 +396,55 @@ A trip's total spending = **activity costs** (each activity's `expense`) + **the
 
 `paidById` must be a member of the trip. Amounts aren't converted between currencies; `currencies` in the summary lists which ones were used.
 
+## TravelerCore: SSO, shared profile, token wallet, shared trips and expenses
+
+GoCity shares one traveler account with SmartTravel through **TravelerCore** (see `../TRAVELER-CORE.md` for the whole
+picture and the README in the `Documents/TravelerCore` folder for Core's API). Everything here is off until
+`TRAVELER_CORE_URL` and `TRAVELER_CORE_CLIENT` are set, and Core outages never block GoCity.
+
+Code: `src/modules/auth/traveler-core.client.ts` (server-to-server client), `traveler-core-sso.service.ts`,
+`src/modules/traveler-core/` (profile, wallet, token purchases), `src/modules/trips/services/trip-core-sync.service.ts`
+and `expense-core-sync.service.ts`.
+
+**Sign-in and "Continue as …"**
+- After `POST /auth/login`, `/auth/verify-registration` and Google sign-in, GoCity gets Core tokens for the same
+  person (only for verified emails; Facebook is not shared), stores Core's `subject` in `users.traveler_core_subject`
+  and adds `travelerCoreRefreshToken` to the response. The web app stores it in Core's SSO cookie.
+- `POST /auth/traveler-core/continue` `{ accessToken, acceptTerms? }` signs in with a Core access token (from
+  `GET {core}/api/sso/continue`): finds the user by subject, links an existing user with the same email, or creates one.
+
+**Shared profile** — `PATCH /users/me` pushes name, phone, avatar, language and currency to Core; `GET /users/me` and
+`GET /auth/me` pull newer changes (at most every 30 s). A photo set in SmartTravel is returned as `sharedPhotoUrl`.
+
+**Token wallet** (balance lives in Core, shared with SmartTravel)
+
+| Method | Route | Description |
+| ------ | ----- | ----------- |
+| GET  | `/wallet/me` | `{ enabled, linked, availableTokens, prices: { tripPlan } }` |
+| GET  | `/wallet/packages` | Token packages (managed in SmartTravel's admin), priced in GoCity's Moyasar currency |
+| POST | `/wallet/purchases` `{ packageId }` | Creates a Moyasar checkout → `checkoutUrl`; returns to `<APP_BASE_URL>/tokens?purchase=<id>` |
+| POST | `/wallet/purchases/:id/verify` | Checks the invoice and credits the tokens to Core once |
+| GET  | `/wallet/purchases` | My latest purchases |
+
+`POST /trips/:tripId/programme/generate` costs the central `tripPlan` price (8 tokens by default); it answers **402**
+when the balance is too low or the account is not connected, and refunds when generation fails or returns nothing.
+Purchases are stored in `token_purchases`; Moyasar's callback (`/payments/moyasar/callback`) handles both program fees
+and token purchases.
+
+**Shared trips**
+- Creating, updating and deleting a trip (owner) mirrors the common fields to Core; `GET /trips` pulls changes made in
+  SmartTravel (at most every 20 s). Failed deliveries go to `core_sync_outbox` and are retried every 30 s.
+- `GET /shared-trips` lists SmartTravel trips not in GoCity yet; `POST /shared-trips/:id/import` creates a linked GoCity
+  trip (the destination is looked up with Google Places; the trip needs dates).
+- Columns: `trips.core_trip_id`, `trips.core_trip_version`.
+
+**Shared expenses** — GoCity expenses of shared trips are mirrored to Core; expenses added in SmartTravel appear in the
+trip's expenses with `origin = 'smarttravel'` and are read-only here.
+
+Migrations: `1791377236660-AddUserTravelerCoreSubject`, `…661-AddUserSharedProfile`, `…662-AddTokenPurchases`,
+`…663-AddTripCoreLink`, `1795780000000-AddTripExpenseCoreLink`, `1796380000000-AddCoreSyncOutbox`. With
+`DB_SYNCHRONIZE=false` in production, run them with `npm run migration:run` (or `DB_RUN_MIGRATIONS=true`).
+
 ## Project structure
 
 ```
@@ -492,3 +552,14 @@ docker run --env-file .env -p 3000:3000 -v "$(pwd)/public/uploads:/app/public/up
 ```
 
 `docker-compose.yml` ships a MySQL 8 service for local development.
+
+## Program payments (Moyasar)
+
+Programs with a price are joined by paying on Moyasar's hosted checkout (an [invoice](https://docs.moyasar.com/api/invoices/01-create-invoice): card, Apple Pay, stc pay). Free programs still use `POST /programs/:id/join`.
+
+1. `POST /programs/:id/payments` `{ payment: 'full' | 'deposit', returnTo?: 'app' | 'web' }` checks the user can join, creates a Moyasar invoice with `MOYASAR_SECRET_KEY` and returns its `checkoutUrl`. Open it.
+2. After paying, Moyasar sends the payer to `MOYASAR_RETURN_URL` (app) or `<APP_BASE_URL>/payment-result` (web), with `?payment=<id>&program=<id>`. That screen calls `POST /programs/:id/payments/:paymentId/verify`.
+3. Moyasar also posts the paid invoice to `MOYASAR_CALLBACK_URL`, which should point at `POST /api/v1/payments/moyasar/callback` (public; needs a URL Moyasar can reach).
+4. Both re-fetch the invoice from `MOYASAR_BASE_URL` and only book the place when it is `paid` for the expected amount and currency. A refunded or voided invoice gives up the place.
+
+Payment attempts are stored in `program_payments` (migration `AddProgramPayments`).

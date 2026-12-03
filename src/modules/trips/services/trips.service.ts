@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadGatewayException, BadRequestException, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import {
@@ -21,6 +21,7 @@ import { PlacesService } from '../../places/places.service';
 import { escapeLike, toUserSummary } from '../../users/dto/search-users.dto';
 import { UserRole } from '../../users/entities/user.entity';
 import { UsersService } from '../../users/users.service';
+import { TravelerCoreWalletService } from '../../traveler-core/traveler-core-wallet.service';
 import { TripAccessService } from '../access/trip-access.service';
 import { InviteLinkDto } from '../dto/member.dto';
 import {
@@ -37,7 +38,7 @@ import {
   UserTripsQueryDto,
 } from '../dto/sharing.dto';
 import { ShareDetailsDto } from '../dto/share-details.dto';
-import { CreateTripDto, UpdateTripDto } from '../dto/trip.dto';
+import { CreateTripDto, GenerateProgrammeDto, UpdateTripDto } from '../dto/trip.dto';
 import { ACTIVITY_DETAIL_FIELDS } from '../entities/activity-details';
 import { TripActivity } from '../entities/trip-activity.entity';
 import { TripIdea } from '../entities/trip-idea.entity';
@@ -46,7 +47,7 @@ import { TripMember } from '../entities/trip-member.entity';
 import { TripTip } from '../entities/trip-tip.entity';
 import { Trip } from '../entities/trip.entity';
 import { OrganizationProgram } from '../../organizations/entities/organization-program.entity';
-import { IdeaStatus, TripMemberRole, TripVisibility } from '../trip.enums';
+import { ActivityKind, IdeaStatus, Transportation, TripMemberRole, TripVisibility } from '../trip.enums';
 import { addDays, assertValidDateRange, generateInviteCode, roundMoney } from '../trip.utils';
 import { assertCoordinatePair } from './activity-validation';
 import { TripGalleryService } from './trip-gallery.service';
@@ -72,6 +73,8 @@ function whenFilter(when?: (typeof TRIP_WHEN)[number]): FindOptionsWhere<Trip> {
 @Injectable()
 export class TripsService {
   private readonly appUrl: string;
+  private readonly programmeServiceUrl: string;
+  private readonly programmeServiceApiKey: string;
 
   constructor(
     @InjectRepository(Trip) private readonly trips: Repository<Trip>,
@@ -88,10 +91,13 @@ export class TripsService {
     private readonly programs: Repository<OrganizationProgram>,
     private readonly mediaService: MediaService,
     private readonly usersService: UsersService,
+    private readonly wallet: TravelerCoreWalletService,
     private readonly access: TripAccessService,
     config: ConfigService,
   ) {
     this.appUrl = config.get<string>('app.appUrl', 'http://localhost:3000').replace(/\/$/, '');
+    this.programmeServiceUrl = config.get<string>('AI_PROGRAMME_SERVICE_URL', 'http://localhost:8000/ai/trip-plan').replace(/\/$/, '');
+    this.programmeServiceApiKey = config.get<string>('AI_PROGRAMME_SERVICE_API_KEY', '');
   }
 
   // ── My trips ──────────────────────────────────────────────
@@ -107,12 +113,17 @@ export class TripsService {
     }
     const city = await this.resolveCity(dto);
     const inviteCode = await this.uniqueCode('inviteCode');
+    // Monetary values keep a stable base: the creator's current preference,
+    // unless the creator explicitly chose another currency for this trip.
+    const owner = await this.usersService.findById(userId);
+    const currency = (dto.currency ?? owner?.preferredCurrency ?? 'EUR').toUpperCase();
 
     const tripId = await this.dataSource.transaction(async (em) => {
       const trip = await em.save(
         em.create(Trip, {
           ...dto,
           ...city,
+          currency,
           travelersCount: dto.travelersCount ?? 1,
           ownerId: userId,
           inviteCode,
@@ -122,6 +133,88 @@ export class TripsService {
       return trip.id;
     });
     return this.findOne(tripId, TripMemberRole.OWNER);
+  }
+
+  /** Calls receipt-fastapi's trip-plan endpoint and persists the returned itinerary as activities. */
+  async generateProgramme(tripId: number, preferences: GenerateProgrammeDto, userId?: number): Promise<TripActivity[]> {
+    if (!this.programmeServiceUrl) throw new ServiceUnavailableException('The AI programme service has not been configured yet.');
+    const trip = await this.trips.findOne({ where: { id: tripId } });
+    if (!trip) throw new NotFoundException('Trip not found');
+    // Paid with Traveler tokens (shared with SmartTravel); refunded below if nothing is generated.
+    const charge = userId ? await this.wallet.charge(userId, 'tripPlan', 'AI trip planning') : null;
+    try {
+      const totalBudget = Math.max(1, (trip.budgetPerPerson ?? 500) * trip.travelersCount);
+      const response = await fetch(this.programmeServiceUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(this.programmeServiceApiKey ? { Authorization: `Bearer ${this.programmeServiceApiKey}` } : {}) },
+        body: JSON.stringify({
+          languageCode: 'en', destination: trip.city ?? trip.name, country: trip.country,
+          startDate: trip.startDate, endDate: trip.endDate, travelers: trip.travelersCount,
+          interests: preferences.interests ?? [],
+          notes: `Travel pace: ${preferences.pace ?? 'balanced'}. Preferred transport: ${preferences.transport ?? 'walk'}.`,
+          currencyCode: trip.currency ?? 'EUR', totalBudget, spent: 0,
+          categorySpending: [],
+          availableCategories: [
+            { id: 'activity', name: 'Activities' }, { id: 'food', name: 'Food' },
+            { id: 'transport', name: 'Transport' }, { id: 'shopping', name: 'Shopping' },
+          ],
+        }),
+      });
+      const payload = await response.json().catch(() => null) as { itinerary?: Array<{ day?: number; items?: Array<{ time?: string; title?: string; description?: string; location?: string; placeSearchQuery?: string; estimatedCost?: number; latitude?: number | null; longitude?: number | null }> }> } | null;
+      if (!response.ok) throw new Error(`AI service returned ${response.status}`);
+      const items = payload?.itinerary?.flatMap((day) => (day.items ?? []).map((item) => ({ day: day.day, ...item }))) ?? [];
+      const activities = await Promise.all(items
+        .filter((item) => item.day && item.day >= 1 && item.day <= trip.durationDays && item.title && item.time)
+        .map(async (item) => {
+          // FastAPI gives us a venue search query; resolve it through Google Places so the
+          // saved activity has a place id and exact map coordinates rather than an AI guess.
+          const place = await this.findSuggestedPlace(item.placeSearchQuery ?? item.location ?? item.title!, trip.cityPlaceId);
+          return this.activities.create({
+          tripId: trip.id, createdById: trip.ownerId, kind: ActivityKind.ACTIVITY,
+          name: item.title!.slice(0, 200), description: item.description?.slice(0, 2000) ?? null,
+          dayNumber: item.day!, startTime: this.time(item.time!), endTime: this.endTime(item.time!),
+          placeName: place?.name ?? item.location?.slice(0, 200) ?? null, placeId: place?.placeId ?? null,
+          // City coordinates remain a useful map fallback when Google cannot resolve a venue.
+          placeLatitude: place?.latitude ?? this.coordinate(item.latitude) ?? trip.cityLatitude,
+          placeLongitude: place?.longitude ?? this.coordinate(item.longitude) ?? trip.cityLongitude,
+          meetingPointText: null, meetingLatitude: null, meetingLongitude: null,
+          transportation: preferences.transport === 'drive' ? Transportation.DRIVE : preferences.transport === 'transit' ? Transportation.PUBLIC_TRANSPORT : Transportation.WALK,
+          expense: Number.isFinite(item.estimatedCost) ? Math.max(0, Number(item.estimatedCost)) : 0,
+          });
+        }));
+      if (!activities.length) {
+        await this.wallet.refund(charge, 'AI trip planning returned no activities');
+        return [];
+      }
+      return await this.activities.save(activities);
+    } catch {
+      await this.wallet.refund(charge, 'AI trip planning failed');
+      throw new BadGatewayException('The AI programme service could not be reached. Your tokens were refunded.');
+    }
+  }
+
+  private coordinate(value: unknown): number | null {
+    return typeof value === 'number' && Number.isFinite(value) ? value : null;
+  }
+
+  private async findSuggestedPlace(query: string, cityPlaceId: string | null) {
+    try {
+      return (await this.places.searchPlaces({ q: query, near: cityPlaceId ?? undefined, limit: 1 }))[0] ?? null;
+    } catch {
+      // The itinerary is still useful if Places is temporarily unavailable; city coordinates
+      // above keep it visible on the map until the traveller refines the location.
+      return null;
+    }
+  }
+
+  private time(value: string): string {
+    return /^\d{2}:\d{2}$/.test(value) ? `${value}:00` : /^\d{2}:\d{2}:\d{2}$/.test(value) ? value : '09:00:00';
+  }
+
+  private endTime(value: string): string {
+    const [hours, minutes] = this.time(value).slice(0, 5).split(':').map(Number);
+    const end = Math.min(hours * 60 + minutes + 90, 23 * 60 + 59);
+    return `${String(Math.floor(end / 60)).padStart(2, '0')}:${String(end % 60).padStart(2, '0')}:00`;
   }
 
   /** Trips I own or am a member of, with my role. Filter by role and upcoming/past. */
@@ -356,21 +449,21 @@ export class TripsService {
     return this.browsePublicTrips(query, viewer, base, query.q, ['name', 'city']);
   }
 
-  /** Public trips whose destination matches one of the caller's current or upcoming trips. */
+  /** Public trips whose destination matches any trip the caller owns or has joined. */
   async browseForYou(query: BrowseTripsDto, viewer: AuthUser): Promise<Paginated<PublicTripDto>> {
-    const today = new Date().toISOString().slice(0, 10);
     const memberships = await this.members.find({
-      where: { userId: viewer.id, trip: { endDate: MoreThanOrEqual(today) } },
+      where: { userId: viewer.id },
       relations: { trip: true },
     });
     const placeIds = [...new Set(memberships.map((m) => m.trip?.cityPlaceId).filter(Boolean))] as string[];
     const cities = [...new Set(memberships.map((m) => m.trip?.city).filter(Boolean))] as string[];
-    if (!placeIds.length && !cities.length) return new Paginated([], 0, query.page, query.limit);
+    if (!placeIds.length && !cities.length) return this.browsePopular(query, viewer);
 
     const bases: FindOptionsWhere<Trip>[] = [];
     if (placeIds.length) bases.push({ visibility: TripVisibility.PUBLIC, cityPlaceId: In(placeIds) });
     if (cities.length) bases.push({ visibility: TripVisibility.PUBLIC, city: In(cities) });
-    return this.browsePublicTrips(query, viewer, bases, query.q, ['name', 'city']);
+    const matched = await this.browsePublicTrips(query, viewer, bases, query.q, ['name', 'city']);
+    return matched.meta.total ? matched : this.browsePopular(query, viewer);
   }
 
   /** Public trips searched exclusively by destination city. */
@@ -380,7 +473,8 @@ export class TripsService {
   ): Promise<Paginated<PublicTripDto>> {
     const base: FindOptionsWhere<Trip> = { visibility: TripVisibility.PUBLIC };
     if (query.cityPlaceId) base.cityPlaceId = query.cityPlaceId;
-    return this.browsePublicTrips(query, viewer, base, query.city, ['city']);
+    const matched = await this.browsePublicTrips(query, viewer, base, query.city, ['city']);
+    return matched.meta.total || query.city || query.cityPlaceId ? matched : this.browsePopular(query, viewer);
   }
 
   /** Public trips created by organization (agency) accounts only. */
@@ -392,7 +486,20 @@ export class TripsService {
     if (query.cityPlaceId) base.cityPlaceId = query.cityPlaceId;
     if (query.from) base.startDate = MoreThanOrEqual(query.from);
     if (query.to) base.endDate = LessThanOrEqual(query.to);
-    return this.browsePublicTrips(query, viewer, base, query.q, ['name', 'city']);
+    const matched = await this.browsePublicTrips(query, viewer, base, query.q, ['name', 'city']);
+    return matched.meta.total ? matched : this.browsePopular(query, viewer);
+  }
+
+  /** Broad fallback: public trips with the biggest groups first, then newest. */
+  private async browsePopular(query: Pick<BrowseTripsDto, 'page' | 'limit' | 'skip'>, viewer: AuthUser): Promise<Paginated<PublicTripDto>> {
+    const [trips, total] = await this.trips.findAndCount({
+      where: { visibility: TripVisibility.PUBLIC },
+      relations: { owner: true },
+      order: { travelersCount: 'DESC', createdAt: 'DESC' },
+      skip: query.skip,
+      take: query.limit,
+    });
+    return new Paginated(await this.toPublicViews(trips, viewer), total, query.page, query.limit);
   }
 
   private async browsePublicTrips(
@@ -442,7 +549,8 @@ export class TripsService {
    * Copies a trip the user can view into a new private trip they own: details, hotel and all
    * activities/plans. Members, invitations, ideas and images are not copied.
    */
-  async copy(sourceTripId: number, viewer: AuthUser, dto: CopyTripDto): Promise<Trip> {
+  // Retained for internal compatibility; the public /copy endpoint imports activities instead.
+  async copy(sourceTripId: number, viewer: AuthUser, dto: Pick<CopyTripDto, 'shareCode'> & { name?: string; startDate?: string }): Promise<Trip> {
     const source = await this.access.assertCanView(sourceTripId, viewer, dto.shareCode);
     const startDate = dto.startDate ?? source.startDate;
     const endDate = addDays(startDate, source.durationDays - 1);

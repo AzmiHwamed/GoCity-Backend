@@ -10,7 +10,7 @@ import { Trip } from '../entities/trip.entity';
 import { Transportation } from '../trip.enums';
 import { TripRouteService } from './trip-route.service';
 
-const me = { id: 1, email: 'me@x.com', role: UserRole.USER };
+const me = { id: 1, email: 'me@x.com', role: UserRole.USER, travelerCoreSubject: 'core-subject-1' };
 const trip = (extra: Partial<Trip> = {}) =>
   Object.assign(new Trip(), {
     id: 10,

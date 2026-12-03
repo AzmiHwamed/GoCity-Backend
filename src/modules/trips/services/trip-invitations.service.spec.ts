@@ -15,7 +15,7 @@ import { TripIdeasService } from './trip-ideas.service';
 import { TripInvitationsService } from './trip-invitations.service';
 import { TripMembersService } from './trip-members.service';
 
-const owner = { id: 1, email: 'owner@x.com', role: UserRole.USER };
+const owner = { id: 1, email: 'owner@x.com', role: UserRole.USER, travelerCoreSubject: 'core-subject-1' };
 const friend = { id: 2, email: 'friend@x.com', firstName: 'Fr', lastName: 'Iend', isActive: true };
 
 describe('Trip invitations and invite link', () => {
@@ -156,7 +156,7 @@ describe('Trip invitations and invite link', () => {
   });
 
   describe('accept', () => {
-    const me = { id: 3, email: 'new@x.com', role: UserRole.USER };
+    const me = { id: 3, email: 'new@x.com', role: UserRole.USER, travelerCoreSubject: 'core-subject-3' };
 
     it('adds me as a member with the invitation role', async () => {
       invitationsRepo.findOne.mockResolvedValue({

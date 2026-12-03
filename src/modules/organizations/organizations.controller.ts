@@ -9,10 +9,12 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
+  UploadedFile,
   UploadedFiles,
   UseInterceptors,
 } from '@nestjs/common';
-import { FilesInterceptor } from '@nestjs/platform-express';
+import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 import {
   ApiBearerAuth,
   ApiConsumes,
@@ -25,14 +27,19 @@ import { ResponseTitle } from '../../common/response/api-response';
 import { CurrentUser, Roles } from '../auth/decorators';
 import { UserRole } from '../users/entities/user.entity';
 import {
-  ApplyProgramDto,
   CreateOrganizationProgramDto,
   AdminPublishProgramDto,
   SetProgramCoverDto,
   UpdateOrganizationProgramDto,
+  JoinOrganizationProgramDto,
+  CreateOrganizationProgramMessageDto,
+  MyProgramsQueryDto,
+  ProgramChatQueryDto,
+  MarkProgramChatReadDto,
 } from './dto/organization-program.dto';
 import { OrganizationProgram } from './entities/organization-program.entity';
 import { OrganizationsService } from './organizations.service';
+import { ProgramChatService } from './chat/program-chat.service';
 
 @ApiTags('Organization programs')
 @ApiBearerAuth()
@@ -52,6 +59,13 @@ export class OrganizationsController {
   @ApiOperation({ summary: 'Get program and adoption analytics for this organization' })
   analytics(@CurrentUser('id') id: number) {
     return this.organizations.analytics(id);
+  }
+
+  @Get('programs/:id/participants')
+  @Roles(UserRole.ORGANIZATION)
+  @ApiOperation({ summary: 'Travellers participating in one of this organization’s programs' })
+  participants(@Param('id', ParseIntPipe) programId: number, @CurrentUser('id') id: number) {
+    return this.organizations.participants(programId, id);
   }
 
   @Post('programs')
@@ -169,32 +183,117 @@ export class OrganizationProfilesController {
 @ApiBearerAuth()
 @Controller('programs')
 export class PublicProgramsController {
-  constructor(private readonly organizations: OrganizationsService) {}
+  constructor(
+    private readonly organizations: OrganizationsService,
+    private readonly chat: ProgramChatService,
+  ) {}
   @Get()
-  @ApiOperation({ summary: 'Browse published organization programs' })
-  published() {
-    return this.organizations.findPublished();
+  @ApiOperation({ summary: 'Browse published organization programs, with participant counts' })
+  published(@CurrentUser('id') userId?: number) {
+    return this.organizations.findPublished(userId);
   }
   @Get(':id')
   @ApiOkResponse({ type: OrganizationProgram })
   one(@Param('id', ParseIntPipe) id: number, @CurrentUser('id') userId?: number) {
     return this.organizations.findOne(id, userId);
   }
-  @Post(':id/apply')
-  @ApiCreatedResponse({ type: [Object] })
-  @ResponseTitle('Program added to trip')
-  apply(
+
+  @Post(':id/join')
+  @ApiOperation({
+    summary: 'Participate in a program (programs are joined, not copied into a trip)',
+  })
+  @ApiCreatedResponse({ type: Object })
+  @ResponseTitle('You joined this program')
+  join(
     @Param('id', ParseIntPipe) id: number,
     @CurrentUser('id') userId: number,
-    @Body() dto: ApplyProgramDto,
+    @Body() dto: JoinOrganizationProgramDto,
   ) {
-    return this.organizations.apply(
-      id,
-      userId,
-      dto.targetTripId,
-      dto.startDay,
-      dto.startTime,
-      dto.endTime,
-    );
+    return this.organizations.join(id, userId, dto.payment, dto.accommodationIds);
+  }
+
+  @Post(':id/leave')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Stop participating in a program' })
+  @ResponseTitle('You left this program')
+  leave(@Param('id', ParseIntPipe) id: number, @CurrentUser('id') userId: number) {
+    return this.organizations.leave(id, userId);
+  }
+
+  @Get(':id/participant')
+  @ApiOperation({
+    summary: 'Participant-only departure instructions, documents, receipt and route stops',
+  })
+  participant(@Param('id', ParseIntPipe) id: number, @CurrentUser('id') userId: number) {
+    return this.organizations.participantView(id, userId);
+  }
+
+  @Get(':id/chat')
+  @ApiOperation({ summary: 'Group chat messages, newest last; pass before=<id> for older ones' })
+  messages(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser('id') userId: number,
+    @Query() query: ProgramChatQueryDto,
+  ) {
+    return this.chat.list(id, userId, query.before, query.limit);
+  }
+
+  @Post(':id/chat')
+  @UseInterceptors(FileInterceptor('image'))
+  @ApiConsumes('application/json', 'multipart/form-data')
+  @ApiOperation({ summary: 'Send a group chat message (text, an optional photo, or both)' })
+  @ResponseTitle('Message sent')
+  postChat(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser('id') userId: number,
+    @Body() dto: CreateOrganizationProgramMessageDto,
+    @UploadedFile() image?: Express.Multer.File,
+  ) {
+    return this.chat.send(id, userId, dto.content, image);
+  }
+
+  @Delete(':id/chat/:messageId')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Delete my message (the organizer can delete any message)' })
+  @ResponseTitle('Message deleted')
+  deleteChat(
+    @Param('id', ParseIntPipe) id: number,
+    @Param('messageId', ParseIntPipe) messageId: number,
+    @CurrentUser('id') userId: number,
+  ) {
+    return this.chat.remove(id, userId, messageId);
+  }
+
+  @Get(':id/chat/read')
+  @ApiOperation({ summary: 'My unread message count in this group chat' })
+  chatReadState(@Param('id', ParseIntPipe) id: number, @CurrentUser('id') userId: number) {
+    return this.chat.readState(id, userId);
+  }
+
+  @Post(':id/chat/read')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Mark the group chat read (up to a message, or everything)' })
+  markChatRead(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser('id') userId: number,
+    @Body() dto: MarkProgramChatReadDto,
+  ) {
+    return this.chat.markRead(id, userId, dto.messageId);
+  }
+}
+
+@ApiTags('Organization programs')
+@ApiBearerAuth()
+@Controller('users/me/programs')
+export class MyProgramsController {
+  constructor(private readonly organizations: OrganizationsService) {}
+  @Get()
+  @ApiOperation({
+    summary: 'Programs I participate in',
+    description: 'when=upcoming (default) or past, paged.',
+  })
+  @ResponseTitle('My programs fetched')
+  mine(@CurrentUser('id') userId: number, @Query() query: MyProgramsQueryDto) {
+    return this.organizations.myPrograms(userId, query);
   }
 }

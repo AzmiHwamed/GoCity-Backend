@@ -41,6 +41,31 @@ export class User extends BaseEntity {
   @Column({ select: false })
   password: string;
 
+  /** Stable TravelerCore subject shared with SmartTravel ("Continue as …"). Null until first linked. */
+  @Exclude()
+  @Index('IDX_users_traveler_core_subject', { unique: true })
+  @Column({ name: 'traveler_core_subject', type: 'varchar', length: 36, nullable: true, select: false })
+  travelerCoreSubject: string | null;
+
+  /**
+   * Facebook user id of this account. Facebook sign-in finds the account by this id, never by email
+   * alone (Facebook doesn't say whether an email is verified). Null until linked.
+   */
+  @Exclude()
+  @Index('IDX_users_facebook_id', { unique: true })
+  @Column({ name: 'facebook_id', type: 'varchar', length: 64, nullable: true, select: false })
+  facebookId: string | null;
+
+  /** Last TravelerCore shared-profile version applied to or pushed from this user. */
+  @Exclude()
+  @Column({ name: 'traveler_core_profile_version', type: 'int', nullable: true, select: false })
+  travelerCoreProfileVersion: number | null;
+
+  /** Profile photo set in the other Traveler app (absolute URL). Shown when there is no GoCity avatar. */
+  @ApiPropertyOptional({ nullable: true, example: 'https://smarttravel.example.com/files/profile-images/a.png' })
+  @Column({ name: 'shared_photo_url', type: 'varchar', length: 1024, nullable: true })
+  sharedPhotoUrl: string | null;
+
   @ApiProperty({ enum: UserRole, example: UserRole.USER })
   @Column({ type: 'enum', enum: UserRole, default: UserRole.USER })
   role: UserRole;
@@ -82,6 +107,20 @@ export class User extends BaseEntity {
   })
   @Column({ name: 'home_airport_code', type: 'varchar', length: 3, nullable: true })
   homeAirportCode: string | null;
+
+  @ApiProperty({
+    example: 'USD',
+    description: 'Currency prices and payment amounts are shown (and charged, when possible) in',
+  })
+  @Column({ name: 'preferred_currency', type: 'varchar', length: 3, default: 'USD' })
+  preferredCurrency: string;
+
+  @ApiProperty({
+    example: 'en',
+    description: 'Language the app is shown in (code from GET /translation/languages)',
+  })
+  @Column({ name: 'preferred_language', type: 'varchar', length: 10, default: 'en' })
+  preferredLanguage: string;
 
   @ApiPropertyOptional({ example: '+447911123456', nullable: true })
   @Column({ type: 'varchar', length: 30, nullable: true })

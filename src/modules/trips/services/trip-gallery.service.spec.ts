@@ -113,7 +113,7 @@ describe('TripGalleryService', () => {
   });
 
   describe('delete', () => {
-    const editor = { id: 1, email: 'e@x', role: UserRole.USER };
+    const editor = { id: 1, email: 'e@x', role: UserRole.USER, travelerCoreSubject: 'core-subject-1' };
 
     it('editors can delete their own images', async () => {
       await service.remove(10, 1, editor, TripMemberRole.EDITOR);

@@ -5,15 +5,46 @@ export const envValidationSchema = Joi.object({
   PORT: Joi.number().port().default(3000),
   API_PREFIX: Joi.string().default('api'),
   CORS_ORIGIN: Joi.string().default('*'),
-  APP_URL: Joi.string().uri().default('http://localhost:3000'),
+  APP_URL: Joi.string().uri().default('http://localhost:5173'),
   GOOGLE_PLACES_API_KEY: Joi.string().allow('').optional(),
   TRAVELPAYOUTS_TOKEN: Joi.string().allow('').optional(),
   TRAVELPAYOUTS_MARKER: Joi.string().allow('').optional(),
+  // Aviasales app partner links, created in the Travelpayouts dashboard (Tools > Links).
+  AVIASALES_APP_LINK: Joi.string()
+    .uri({ scheme: ['https'] })
+    .allow('')
+    .optional(),
+  AVIASALES_APP_IOS_LINK: Joi.string()
+    .uri({ scheme: ['https'] })
+    .allow('')
+    .optional(),
+  AVIASALES_APP_ANDROID_LINK: Joi.string()
+    .uri({ scheme: ['https'] })
+    .allow('')
+    .optional(),
   AIRALO_CLIENT_ID: Joi.string().allow('').optional(),
   AIRALO_CLIENT_SECRET: Joi.string().allow('').optional(),
   AIRALO_API_URL: Joi.string().uri().allow('').optional(),
+  // Optional override for the Frankfurter currency API (defaults to https://api.frankfurter.dev/v2).
+  FRANKFURTER_API_URL: Joi.string().uri().allow('').optional(),
+  AI_PROGRAMME_SERVICE_URL: Joi.string().uri().allow('').optional(),
+  AI_PROGRAMME_SERVICE_API_KEY: Joi.string().allow('').optional(),
+  // ai_service base URL for translation (defaults to http://localhost:8001/ai).
+  AI_TRANSLATION_SERVICE_URL: Joi.string().uri().allow('').optional(),
   // Optional Firebase Admin service-account JSON. Leave blank to keep FCM disabled.
   FIREBASE_SERVICE_ACCOUNT_JSON: Joi.string().allow('').optional(),
+  // TravelerCore shared identity ("Continue as …" with SmartTravel). Leave blank to disable.
+  TRAVELER_CORE_URL: Joi.string().uri().allow('').optional(),
+  TRAVELER_CORE_CLIENT: Joi.string().allow('').optional(),
+  // Public origin of this API; makes avatar URLs absolute for the shared TravelerCore profile.
+  API_PUBLIC_URL: Joi.string().uri().allow('').optional(),
+  // Moyasar payments for program fees (hosted invoice checkout).
+  MOYASAR_BASE_URL: Joi.string().uri().allow('').optional(),
+  MOYASAR_SECRET_KEY: Joi.string().allow('').optional(),
+  MOYASAR_CALLBACK_URL: Joi.string().uri().allow('').optional(),
+  MOYASAR_RETURN_URL: Joi.string().uri().allow('').optional(),
+  MOYASAR_CURRENCIES: Joi.string().allow('').optional(),
+  APP_BASE_URL: Joi.string().uri().allow('').optional(),
 
   DB_HOST: Joi.string().required(),
   DB_PORT: Joi.number().port().default(3306),
@@ -48,5 +79,7 @@ export const envValidationSchema = Joi.object({
   ADMIN_PASSWORD: Joi.string().allow('').optional(),
 
   SWAGGER_ENABLED: Joi.boolean().default(true),
+  // Express 'trust proxy' value when behind a reverse proxy (e.g. loopback); unset = use the socket IP.
+  TRUST_PROXY: Joi.string().allow('').optional(),
   SWAGGER_PATH: Joi.string().default('docs'),
 });

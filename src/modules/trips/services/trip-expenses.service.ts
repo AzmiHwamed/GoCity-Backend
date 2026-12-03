@@ -16,6 +16,9 @@ import { TripMember } from '../entities/trip-member.entity';
 import { Trip } from '../entities/trip.entity';
 import { ExpenseCategory } from '../trip.enums';
 import { roundMoney } from '../trip.utils';
+import { CurrencyService } from '../../currency/currency.service';
+import { User } from '../../users/entities/user.entity';
+import { ExpenseCoreSyncService } from './expense-core-sync.service';
 
 const REQUIRED = ['title', 'amount', 'category'] as const;
 
@@ -28,11 +31,16 @@ export class TripExpensesService {
     @InjectRepository(Trip) private readonly trips: Repository<Trip>,
     private readonly places: PlacesService,
     private readonly dataSource: DataSource,
+    private readonly coreSync: ExpenseCoreSyncService,
+    private readonly currencies: CurrencyService,
+    @InjectRepository(User) private readonly users: Repository<User>,
   ) {}
 
   // ── Expenses list ─────────────────────────────────────────
 
-  findAll(tripId: number, category?: ExpenseCategory): Promise<TripExpense[]> {
+  async findAll(tripId: number, category?: ExpenseCategory, sync = true): Promise<TripExpense[]> {
+    // Brings in expenses added in SmartTravel (e.g. a scanned receipt) first.
+    if (sync) await this.coreSync.syncTrip(tripId);
     return this.expenses.find({
       where: { tripId, ...(category ? { category } : {}) },
       relations: { paidBy: true },
@@ -51,21 +59,28 @@ export class TripExpensesService {
 
   async create(tripId: number, userId: number, dto: CreateExpenseDto): Promise<TripExpense> {
     await this.assertPayerIsMember(tripId, dto.paidById);
-    this.assertDateFits(await this.getTrip(tripId), dto.date);
+    const trip = await this.getTrip(tripId);
+    this.assertDateFits(trip, dto.date);
     const saved = await this.expenses.save(
       this.expenses.create({
         ...dto,
+        // Keep an explicitly supplied receipt currency; otherwise use the
+        // trip's creator-selected base currency.
+        currency: dto.currency ?? trip.currency,
         category: dto.category ?? ExpenseCategory.OTHER,
         tripId,
         createdById: userId,
         isHotelStay: false,
+        origin: null,
       }),
     );
+    await this.coreSync.push(saved.id);
     return this.findOne(tripId, saved.id);
   }
 
   async update(tripId: number, expenseId: number, dto: UpdateExpenseDto): Promise<TripExpense> {
     const expense = await this.findOne(tripId, expenseId);
+    this.assertEditableHere(expense);
     for (const key of REQUIRED) {
       if (dto[key] === null) throw new BadRequestException(`${key} cannot be empty`);
     }
@@ -74,11 +89,14 @@ export class TripExpensesService {
     delete expense.paidBy; // let paidById decide
     Object.assign(expense, dto);
     await this.expenses.save(expense);
+    await this.coreSync.push(expenseId);
     return this.findOne(tripId, expenseId);
   }
 
   async remove(tripId: number, expenseId: number): Promise<void> {
     const expense = await this.findOne(tripId, expenseId);
+    this.assertEditableHere(expense);
+    await this.coreSync.pushDelete(expense);
     await this.expenses.delete(expense.id);
   }
 
@@ -86,22 +104,67 @@ export class TripExpensesService {
    * Totals: activity costs (from the activities) + the expenses list, by category and by
    * who paid, per person and against the budget.
    */
-  async summary(tripId: number): Promise<ExpenseSummaryDto> {
+  /**
+   * Spending totals, every amount converted into one display currency: `currency` when given,
+   * else the viewer's preferred currency, else the trip's. Expenses whose currency has no exchange
+   * rate stay out of the totals and are listed in otherCurrencies.
+   */
+  async summary(tripId: number, userId?: number, currency?: string): Promise<ExpenseSummaryDto> {
+    await this.coreSync.syncTrip(tripId);
     const trip = await this.getTrip(tripId);
     const [all, activities] = await Promise.all([
-      this.findAll(tripId),
+      this.findAll(tripId, undefined, false),
       this.activities.find({ where: { tripId }, select: { id: true, expense: true } }),
     ]);
 
-    // Amounts are never converted: only expenses in the trip's currency (or with none set) are
-    // added to the totals; the rest are reported per currency in otherCurrencies.
-    const tripCurrency = trip.currency ?? 'EUR';
-    const inTripCurrency = (e: TripExpense) => !e.currency || e.currency.toUpperCase() === tripCurrency;
+    const tripCurrency = (trip.currency ?? 'EUR').toUpperCase();
+    const preferred = userId
+      ? (await this.users.findOne({ where: { id: userId }, select: { id: true, preferredCurrency: true } }))?.preferredCurrency
+      : null;
+    let display = (currency || preferred || tripCurrency).toUpperCase();
+
+    // Rates into the display currency, one lookup per currency (cached by CurrencyService).
+    const rates = new Map<string, number | null>([[display, 1]]);
+    let rateDate: string | null = null;
+    const rateOf = async (code: string): Promise<number | null> => {
+      const from = code.toUpperCase();
+      if (!rates.has(from)) {
+        try {
+          const r = await this.currencies.rate(from, display);
+          rates.set(from, r.rate);
+          if (r.date && (!rateDate || r.date > rateDate)) rateDate = r.date;
+        } catch {
+          rates.set(from, null); // no rate for this currency (or the rate service is down)
+        }
+      }
+      return rates.get(from) ?? null;
+    };
+    // Budget and activity costs are in the trip currency: without that rate nothing adds up,
+    // so the totals stay in the trip currency.
+    if ((await rateOf(tripCurrency)) == null) {
+      display = tripCurrency;
+      rates.clear();
+      rates.set(display, 1);
+    }
+
     const foreign = new Map<string, number>();
-    for (const e of all) if (!inTripCurrency(e)) foreign.set(e.currency!.toUpperCase(), (foreign.get(e.currency!.toUpperCase()) ?? 0) + Number(e.amount));
-    const expenses = all.filter(inTripCurrency);
-    const activitiesTotal = roundMoney(activities.reduce((s, a) => s + Number(a.expense), 0));
-    const expensesTotal = roundMoney(expenses.reduce((s, e) => s + Number(e.amount), 0));
+    const converted: { id: number; amount: number | null }[] = [];
+    const expenses: (TripExpense & { shown: number })[] = [];
+    for (const e of all) {
+      const code = (e.currency || tripCurrency).toUpperCase();
+      const rate = await rateOf(code);
+      if (rate == null) {
+        foreign.set(code, (foreign.get(code) ?? 0) + Number(e.amount));
+        converted.push({ id: e.id, amount: null });
+        continue;
+      }
+      const shown = roundMoney(Number(e.amount) * rate);
+      converted.push({ id: e.id, amount: shown });
+      expenses.push(Object.assign(e, { shown }));
+    }
+    const tripRate = (await rateOf(tripCurrency)) ?? 1;
+    const activitiesTotal = roundMoney(activities.reduce((s, a) => s + Number(a.expense), 0) * tripRate);
+    const expensesTotal = roundMoney(expenses.reduce((s, e) => s + e.shown, 0));
     const total = roundMoney(activitiesTotal + expensesTotal);
 
     const byCategory = new Map<ExpenseCategory, number>(
@@ -109,19 +172,19 @@ export class TripExpensesService {
     );
     byCategory.set(ExpenseCategory.ACTIVITY, activitiesTotal);
     for (const e of expenses)
-      byCategory.set(e.category, (byCategory.get(e.category) ?? 0) + e.amount);
+      byCategory.set(e.category, (byCategory.get(e.category) ?? 0) + e.shown);
 
     const byPayer = new Map<number | null, { name: string; total: number }>();
     for (const e of expenses) {
       const key = e.paidById ?? null;
       const name = e.paidBy ? `${e.paidBy.firstName} ${e.paidBy.lastName}` : 'Not assigned';
       const row = byPayer.get(key) ?? { name, total: 0 };
-      row.total += e.amount;
+      row.total += e.shown;
       byPayer.set(key, row);
     }
 
     const travelers = Math.max(trip.travelersCount, 1);
-    const budgetTotal = trip.totalBudget;
+    const budgetTotal = trip.totalBudget == null ? null : roundMoney(Number(trip.totalBudget) * tripRate);
     return {
       total,
       perPerson: roundMoney(total / travelers),
@@ -137,7 +200,10 @@ export class TripExpensesService {
         total: roundMoney(row.total),
       })),
       currencies: [...new Set(all.map((e) => e.currency).filter((c): c is string => !!c))],
-      currency: tripCurrency,
+      currency: display,
+      tripCurrency,
+      rateDate,
+      converted,
       otherCurrencies: [...foreign].map(([currency, total]) => ({ currency, total: roundMoney(total) })),
     };
   }
@@ -259,6 +325,13 @@ export class TripExpensesService {
   private assertDateFits(trip: Trip, date?: string | null): void {
     if (date && date > trip.endDate) {
       throw new BadRequestException(`An expense can't be dated after the trip ends (${trip.endDate}). Expenses paid before the trip are fine.`);
+    }
+  }
+
+  /** Expenses added in SmartTravel are changed or deleted there (they sync back here). */
+  private assertEditableHere(expense: TripExpense): void {
+    if (expense.origin) {
+      throw new BadRequestException('This expense was added in SmartTravel. Edit or delete it in SmartTravel.');
     }
   }
 

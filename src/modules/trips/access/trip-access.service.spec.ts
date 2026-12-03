@@ -15,7 +15,7 @@ describe('Trip permissions', () => {
   let access: TripAccessService;
   const trips = { exists: jest.fn() };
   const members = { findOne: jest.fn() };
-  const user = { id: 5, email: 'u@x.com', role: UserRole.USER };
+  const user = { id: 5, email: 'u@x.com', role: UserRole.USER, travelerCoreSubject: 'core-subject-5' };
 
   beforeEach(async () => {
     jest.clearAllMocks();
@@ -64,7 +64,7 @@ describe('Trip permissions', () => {
   describe('canView (read-only access for non-members)', () => {
     const trip = (visibility: TripVisibility, shareCode: string | null = 'Code1234567') =>
       Object.assign(new Trip(), { id: 1, visibility, shareCode });
-    const stranger = { id: 50, email: 's@x.com', role: UserRole.USER };
+    const stranger = { id: 50, email: 's@x.com', role: UserRole.USER, travelerCoreSubject: 'core-subject-50' };
 
     it.each([
       // visibility, share code sent, member?, expected

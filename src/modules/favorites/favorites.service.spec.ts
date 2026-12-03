@@ -15,7 +15,7 @@ import { UserRole } from '../users/entities/user.entity';
 import { Favorite, FavoriteType } from './entities/favorite.entity';
 import { FavoritesService } from './favorites.service';
 
-const me = { id: 1, email: 'me@x.com', role: UserRole.USER };
+const me = { id: 1, email: 'me@x.com', role: UserRole.USER, travelerCoreSubject: 'core-subject-1' };
 
 const trip = (extra: Partial<Trip> = {}) =>
   Object.assign(new Trip(), {

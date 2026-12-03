@@ -22,7 +22,7 @@ const file = (buffer: Buffer, mimetype = 'image/png') =>
 describe('MediaService', () => {
   let service: MediaService;
   let dir: string;
-  const owner: AuthUser = { id: 1, email: 'a@b.c', role: UserRole.USER };
+  const owner: AuthUser = { id: 1, email: 'a@b.c', role: UserRole.USER, travelerCoreSubject: 'core-subject-1' };
   const repo = {
     create: jest.fn((m: Partial<Media>) => m),
     save: jest.fn(async (m: Partial<Media>) => ({ ...m, id: 10 })),
@@ -131,7 +131,7 @@ describe('MediaService', () => {
 
   it('lets an admin delete any file', async () => {
     repo.findOne.mockResolvedValue({ id: 4, ownerId: 2, filename: 'gone.png' });
-    await service.remove(4, { id: 9, email: 'admin@x.y', role: UserRole.ADMIN });
+    await service.remove(4, { id: 9, email: 'admin@x.y', role: UserRole.ADMIN, travelerCoreSubject: 'core-subject-9' });
     expect(repo.delete).toHaveBeenCalledWith(4);
   });
 });

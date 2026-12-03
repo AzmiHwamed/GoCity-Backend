@@ -7,6 +7,7 @@ import { Media } from '../../media/entities/media.entity';
 import { MediaService } from '../../media/media.service';
 import { User, UserRole } from '../../users/entities/user.entity';
 import { UsersService } from '../../users/users.service';
+import { TravelerCoreWalletService } from '../../traveler-core/traveler-core-wallet.service';
 import { TripAccessService } from '../access/trip-access.service';
 import { TripActivity } from '../entities/trip-activity.entity';
 import { TripIdea } from '../entities/trip-idea.entity';
@@ -22,8 +23,8 @@ import { ServiceUnavailableException } from '@nestjs/common';
 import { Favorite, FavoriteType } from '../../favorites/entities/favorite.entity';
 import { OrganizationProgram } from '../../organizations/entities/organization-program.entity';
 
-const me = { id: 1, email: 'me@x.com', role: UserRole.USER };
-const other = { id: 9, email: 'o@x.com', role: UserRole.USER };
+const me = { id: 1, email: 'me@x.com', role: UserRole.USER, travelerCoreSubject: 'core-subject-1' };
+const other = { id: 9, email: 'o@x.com', role: UserRole.USER, travelerCoreSubject: 'core-subject-9' };
 
 describe('TripsService', () => {
   let service: TripsService;
@@ -111,6 +112,7 @@ describe('TripsService', () => {
         { provide: PlacesService, useValue: places },
         { provide: getRepositoryToken(TripExpense), useValue: { createQueryBuilder: () => qb, findOne: jest.fn(async () => null), update: jest.fn() } },
         { provide: UsersService, useValue: usersService },
+        { provide: TravelerCoreWalletService, useValue: { charge: jest.fn().mockResolvedValue(null), refund: jest.fn() } },
         { provide: getRepositoryToken(Favorite), useValue: favoritesRepo },
         { provide: getRepositoryToken(OrganizationProgram), useValue: { find: jest.fn(async () => []) } },
         { provide: TripAccessService, useValue: access },

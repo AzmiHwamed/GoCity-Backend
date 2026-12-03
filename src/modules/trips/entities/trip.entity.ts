@@ -172,6 +172,16 @@ export class Trip extends BaseEntity {
   @Column({ name: 'owner_id' })
   ownerId: number;
 
+  /** Shared TravelerCore trip this trip mirrors (synced with SmartTravel). Null = not shared yet. */
+  @ApiPropertyOptional({ nullable: true, format: 'uuid' })
+  @Column({ name: 'core_trip_id', type: 'varchar', length: 36, nullable: true })
+  coreTripId: string | null;
+
+  /** Last TravelerCore trip version applied to or pushed from this trip. */
+  @Exclude()
+  @Column({ name: 'core_trip_version', type: 'int', nullable: true })
+  coreTripVersion: number | null;
+
   @ApiPropertyOptional({ type: () => User })
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'owner_id' })

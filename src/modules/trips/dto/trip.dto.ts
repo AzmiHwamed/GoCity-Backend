@@ -88,3 +88,20 @@ export class CreateTripDto {
 
 /** Send null to clear an optional field (budget, hotel). */
 export class UpdateTripDto extends PartialType(CreateTripDto) {}
+
+/** Preferences passed to the programme generator after a trip has been created. */
+export class GenerateProgrammeDto {
+  @ApiPropertyOptional({ example: ['Local food', 'Culture'] })
+  @IsOptional()
+  interests?: string[];
+
+  @ApiPropertyOptional({ example: 'balanced', enum: ['relaxed', 'balanced', 'packed'] })
+  @IsOptional()
+  @IsString()
+  pace?: 'relaxed' | 'balanced' | 'packed';
+
+  @ApiPropertyOptional({ example: 'walk', enum: ['walk', 'transit', 'drive'] })
+  @IsOptional()
+  @IsString()
+  transport?: 'walk' | 'transit' | 'drive';
+}

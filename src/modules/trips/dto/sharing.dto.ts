@@ -46,26 +46,18 @@ export class ShareInfoDto {
 // ── Copying ────────────────────────────────────────────────
 
 export class CopyTripDto {
-  @ApiPropertyOptional({ example: 'My Lisbon trip', description: 'Default: "<original> (copy)"' })
-  @IsOptional()
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(150)
-  name?: string;
-
-  @ApiPropertyOptional({
-    example: '2027-05-10',
-    description: 'New start date; the end date keeps the same length. Default: same dates.',
-  })
-  @IsOptional()
-  @Matches(DATE_REGEX, { message: 'startDate must be YYYY-MM-DD' })
-  startDate?: string;
+  @ApiProperty({ example: 12, description: 'Your existing trip that receives the copied activities' })
+  @IsInt() @Min(1)
+  targetTripId: number;
 
   @ApiPropertyOptional({ description: 'Needed to copy a link-shared trip you are not a member of' })
   @IsOptional()
   @IsString()
   @MaxLength(32)
   shareCode?: string;
+
+  @IsOptional() @IsArray() @ArrayMaxSize(100) fixes?: ImportActivityTimeDto[];
+  @IsOptional() @IsArray() @ArrayMaxSize(100) targetFixes?: ImportTargetActivityTimeDto[];
 }
 
 export class CopyActivityDto {
@@ -97,11 +89,19 @@ export class ImportActivityTimeDto {
   @Matches(/^([01]\d|2[0-3]):[0-5]\d$/) endTime: string;
 }
 
+export class ImportTargetActivityTimeDto {
+  @IsInt() @Min(1) targetActivityId: number;
+  @IsInt() @Min(1) dayNumber: number;
+  @Matches(/^([01]\d|2[0-3]):[0-5]\d$/) startTime: string;
+  @Matches(/^([01]\d|2[0-3]):[0-5]\d$/) endTime: string;
+}
+
 /** Imports all activities from a visible trip into one editable trip. */
 export class ImportTripActivitiesDto {
   @IsInt() @Min(1) targetTripId: number;
   @IsOptional() @IsString() @MaxLength(32) shareCode?: string;
   @IsOptional() @IsArray() @ArrayMaxSize(100) fixes?: ImportActivityTimeDto[];
+  @IsOptional() @IsArray() @ArrayMaxSize(100) targetFixes?: ImportTargetActivityTimeDto[];
 }
 
 // ── Browsing / listing ─────────────────────────────────────

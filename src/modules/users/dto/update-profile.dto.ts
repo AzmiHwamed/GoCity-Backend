@@ -75,4 +75,24 @@ export class UpdateProfileDto extends PartialType(
   @ValidateIf((_o, value) => value !== null)
   @Matches(/^[A-Z]{3}$/, { message: 'homeAirportCode must be a 3-letter IATA code' })
   homeAirportCode?: string | null;
+
+  @ApiPropertyOptional({
+    example: 'SAR',
+    description: 'Currency for prices and payments (3-letter code from GET /currency/currencies)',
+  })
+  @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toUpperCase() : value))
+  @Matches(/^[A-Z]{3}$/, { message: 'preferredCurrency must be a 3-letter currency code like USD' })
+  preferredCurrency?: string;
+
+  @ApiPropertyOptional({
+    example: 'ar',
+    description: 'Language the app is shown in (code from GET /translation/languages)',
+  })
+  @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim() : value))
+  @Matches(/^[A-Za-z]{2,3}(-[A-Za-z]{2,4})?$/, {
+    message: 'preferredLanguage must be a language code like en, ar or zh-CN',
+  })
+  preferredLanguage?: string;
 }

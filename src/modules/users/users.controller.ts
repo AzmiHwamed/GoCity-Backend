@@ -15,6 +15,7 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import {
+  ApiBadRequestResponse,
   ApiBearerAuth,
   ApiBody,
   ApiConsumes,
@@ -36,10 +37,13 @@ import { QueryUserDto } from './dto/query-user.dto';
 import { AdminTripsQueryDto } from './dto/admin-trips-query.dto';
 import { SearchUsersDto, UserSearchResultDto } from './dto/search-users.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
+import { DeleteAccountDto } from './dto/delete-account.dto';
+import { AccountDeletionService } from './account-deletion.service';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { User, UserRole } from './entities/user.entity';
 import { Trip } from '../trips/entities/trip.entity';
 import { UsersService } from './users.service';
+import { TravelerCoreProfileService } from '../traveler-core/traveler-core-profile.service';
 import { LegalService } from '../legal/legal.service';
 import { ResponseTitle } from '../../common/response/api-response';
 
@@ -52,6 +56,8 @@ const PROFILE_FIELDS: SchemaProps = {
   organizationName: { type: 'string', description: 'Only applied for organizations' },
   aboutMe: { type: 'string', maxLength: 1000 },
   interests: { type: 'array', items: { type: 'string' }, maxItems: 12 },
+  preferredCurrency: { type: 'string', example: 'SAR', description: '3-letter currency code' },
+  preferredLanguage: { type: 'string', example: 'ar', description: 'Code from GET /translation/languages' },
 };
 const ADMIN_FIELDS: SchemaProps = {
   ...PROFILE_FIELDS,
@@ -73,7 +79,9 @@ const withAvatar = (fields: SchemaProps) => ({
 export class UsersController {
   constructor(
     private readonly usersService: UsersService,
+    private readonly accountDeletion: AccountDeletionService,
     private readonly legal: LegalService,
+    private readonly sharedProfile: TravelerCoreProfileService,
   ) {}
 
   // ── Current user ──────────────────────────────────────────
@@ -84,6 +92,8 @@ export class UsersController {
   @ApiOkResponse({ type: User })
   @ResponseTitle('Profile fetched')
   async getMe(@CurrentUser('id') userId: number): Promise<User> {
+    // Pick up profile changes made in SmartTravel (shared through TravelerCore).
+    await this.sharedProfile.pull(userId);
     const user = await this.usersService.findOne(userId);
     user.legal = await this.legal.status(userId);
     return user;
@@ -103,12 +113,15 @@ export class UsersController {
   @ApiUnsupportedMediaTypeResponse({ description: 'Avatar is not an allowed image type' })
   @ApiPayloadTooLargeResponse({ description: 'Avatar larger than MAX_FILE_SIZE_MB' })
   @ResponseTitle('Profile updated')
-  updateMe(
+  async updateMe(
     @CurrentUser('id') userId: number,
     @Body() dto: UpdateProfileDto,
     @UploadedFile() avatar?: Express.Multer.File,
   ): Promise<User> {
-    return this.usersService.updateProfile(userId, dto, avatar);
+    const user = await this.usersService.updateProfile(userId, dto, avatar);
+    // Share name, photo, phone, language and currency with SmartTravel.
+    await this.sharedProfile.push(userId);
+    return user;
   }
 
   @Get('search')
@@ -199,6 +212,27 @@ export class UsersController {
     @UploadedFile() avatar?: Express.Multer.File,
   ): Promise<User> {
     return this.usersService.update(id, dto, avatar);
+  }
+
+  // Declared before DELETE :id so "me" isn't read as an id.
+  @Delete('me')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Delete my account (asks for the current password)',
+    description:
+      'Deletes everything personal: profile, photos and files, favorites, votes, notifications, devices and sign-ins. ' +
+      'Trips you own pass to the member who joined earliest, or are deleted when nobody else is in them; you leave other trips and your programs. ' +
+      'Messages you wrote in program chats stay, shown as "Deleted user". Organizations are refused (409) while an upcoming program has participants; ' +
+      'otherwise their programs, documents and chats are deleted. Your email can be used to register again, and existing tokens stop working.',
+  })
+  @ApiOkResponse({
+    description: 'response_body: { transferredTrips, deletedTrips, deletedPrograms }',
+  })
+  @ApiBadRequestResponse({ description: 'The password is incorrect' })
+  @ApiConflictResponse({ description: 'Organization with participants on an upcoming program' })
+  @ResponseTitle('Account deleted')
+  deleteMe(@CurrentUser('id') userId: number, @Body() dto: DeleteAccountDto) {
+    return this.accountDeletion.deleteOwnAccount(userId, dto.password);
   }
 
   @Delete(':id')

@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
@@ -20,7 +20,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 
   /** Runs on every authenticated request; rejects deleted/disabled users and pre-reset tokens. */
   async validate(payload: JwtPayload): Promise<AuthUser> {
-    const user = await this.usersService.findById(payload.sub);
+    const user = await this.usersService.findByIdWithTravelerCoreSubject(payload.sub);
     if (!user || !user.isActive) throw new UnauthorizedException();
 
     if (
@@ -30,6 +30,12 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       throw new UnauthorizedException('Password was changed, please log in again');
     }
 
-    return { id: user.id, email: user.email, role: user.role };
+    if (!user.travelerCoreSubject) {
+      throw new ForbiddenException({
+        code: 'TRAVELER_CORE_LINK_REQUIRED',
+        message: 'Finish signing in through Traveler Core before accessing GoCity data.',
+      });
+    }
+    return { id: user.id, email: user.email, role: user.role, travelerCoreSubject: user.travelerCoreSubject };
   }
 }

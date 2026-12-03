@@ -12,6 +12,8 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
+import { TripCoreSyncService } from '../services/trip-core-sync.service';
+import { ExpenseCoreSyncService } from '../services/expense-core-sync.service';
 import {
   ApiBearerAuth,
   ApiCreatedResponse,
@@ -20,6 +22,7 @@ import {
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
+import { ApiResponse } from '@nestjs/swagger';
 import { Paginated } from '../../../common/dto/paginated-response.dto';
 import { CurrentUser } from '../../auth/decorators';
 import { AuthUser } from '../../auth/interfaces/auth-user.interface';
@@ -34,9 +37,11 @@ import {
   ShareInfoDto,
   UpdateVisibilityDto,
 } from '../dto/sharing.dto';
-import { CreateTripDto, UpdateTripDto } from '../dto/trip.dto';
+import { CreateTripDto, GenerateProgrammeDto, UpdateTripDto } from '../dto/trip.dto';
 import { Trip } from '../entities/trip.entity';
+import { TripActivity } from '../entities/trip-activity.entity';
 import { TripMembersService } from '../services/trip-members.service';
+import { TripActivitiesService } from '../services/trip-activities.service';
 import { TripsService } from '../services/trips.service';
 import { TripMemberRole } from '../trip.enums';
 import { ResponseTitle } from '../../../common/response/api-response';
@@ -47,16 +52,35 @@ import { ResponseTitle } from '../../../common/response/api-response';
 @Controller('trips')
 export class TripsController {
   constructor(
+    private readonly coreSync: TripCoreSyncService,
+    private readonly expenseSync: ExpenseCoreSyncService,
     private readonly tripsService: TripsService,
     private readonly membersService: TripMembersService,
+    private readonly activitiesService: TripActivitiesService,
   ) {}
 
   @Post()
   @ApiOperation({ summary: 'Create a trip (you become its owner)' })
   @ApiCreatedResponse({ type: Trip })
   @ResponseTitle('Trip created')
-  create(@CurrentUser('id') userId: number, @Body() dto: CreateTripDto): Promise<Trip> {
-    return this.tripsService.create(userId, dto);
+  async create(@CurrentUser('id') userId: number, @Body() dto: CreateTripDto): Promise<Trip> {
+    const trip = await this.tripsService.create(userId, dto);
+    // Share the common details with SmartTravel (TravelerCore); never blocks the user.
+    await this.coreSync.push(trip.id);
+    return trip;
+  }
+
+  @Post(':tripId/programme/generate')
+  @TripRole(TripMemberRole.EDITOR)
+  @ApiOperation({
+    summary: 'Request an AI-generated programme for a trip',
+    description: 'Costs Traveler tokens (TravelerCore price `tripPlan`, shared wallet with SmartTravel). Answers 402 when the balance is too low; tokens are refunded when generation fails.',
+  })
+  @ApiOkResponse({ description: 'The configured programme service response.' })
+  @ApiResponse({ status: 402, description: 'Not enough Traveler tokens, or no Traveler account connected' })
+  @ResponseTitle('Programme generation requested')
+  generateProgramme(@CurrentUser('id') userId: number, @Param('tripId', ParseIntPipe) tripId: number, @Body() dto: GenerateProgrammeDto) {
+    return this.tripsService.generateProgramme(tripId, dto, userId);
   }
 
   @Get()
@@ -65,10 +89,12 @@ export class TripsController {
     description: 'Same as GET /users/me/trips. Filter with role and when=upcoming|past.',
   })
   @ResponseTitle('Trips fetched')
-  findMine(
+  async findMine(
     @CurrentUser() user: AuthUser,
     @Query() query: MyTripsQueryDto,
   ): Promise<Paginated<Trip>> {
+    // Apply changes made in SmartTravel to linked trips first (throttled, best effort).
+    await this.coreSync.pull(user.id);
     return this.tripsService.findMine(user, query);
   }
 
@@ -186,10 +212,12 @@ export class TripsController {
   @ApiOperation({ summary: 'Get a trip (members only)' })
   @ApiOkResponse({ type: Trip })
   @ResponseTitle('Trip fetched')
-  findOne(
+  async findOne(
     @Param('tripId', ParseIntPipe) tripId: number,
     @CurrentTripRole() role: TripMemberRole,
   ): Promise<Trip> {
+    // "Spent so far" includes expenses added in SmartTravel (e.g. right after scanning a receipt).
+    await this.expenseSync.syncTrip(tripId);
     return this.tripsService.findOne(tripId, role);
   }
 
@@ -199,12 +227,14 @@ export class TripsController {
   @ApiOperation({ summary: 'Update trip details (editor or owner)' })
   @ApiOkResponse({ type: Trip })
   @ResponseTitle('Trip updated')
-  update(
+  async update(
     @Param('tripId', ParseIntPipe) tripId: number,
     @Body() dto: UpdateTripDto,
     @CurrentTripRole() role: TripMemberRole,
   ): Promise<Trip> {
-    return this.tripsService.update(tripId, dto, role);
+    const trip = await this.tripsService.update(tripId, dto, role);
+    await this.coreSync.push(tripId);
+    return trip;
   }
 
   @Delete(':tripId')
@@ -213,7 +243,9 @@ export class TripsController {
   @ApiOperation({ summary: 'Delete a trip and everything in it (owner)' })
   @ApiOkResponse({ description: 'response_body is null' })
   @ResponseTitle('Trip deleted')
-  remove(@Param('tripId', ParseIntPipe) tripId: number): Promise<void> {
+  async remove(@Param('tripId', ParseIntPipe) tripId: number): Promise<void> {
+    // Tell TravelerCore first (it needs the owner); SmartTravel then removes its copy too.
+    await this.coreSync.pushDelete(tripId);
     return this.tripsService.remove(tripId);
   }
 
@@ -277,19 +309,18 @@ export class TripsController {
 
   @Post(':tripId/copy')
   @ApiOperation({
-    summary: 'Copy a trip into a new private trip of your own',
+    summary: 'Copy a trip itinerary into one of your existing trips',
     description:
-      'Works for trips you belong to, public trips, and link-shared trips (send shareCode). ' +
-      'Copies the details, hotel and all activities/plans; not members, invitations, ideas or images. ' +
-      'Optionally give a new name and startDate (the length stays the same).',
+      'Send targetTripId and optional source and target time fixes. Both trips must have the same destination. ' +
+      'Call POST /trips/:tripId/activities/import/preview first to inspect conflicts.',
   })
-  @ApiCreatedResponse({ type: Trip })
-  @ResponseTitle('Trip copied')
+  @ApiCreatedResponse({ type: [TripActivity] })
+  @ResponseTitle('Itinerary imported')
   copy(
     @Param('tripId', ParseIntPipe) tripId: number,
     @CurrentUser() user: AuthUser,
     @Body() dto: CopyTripDto,
-  ): Promise<Trip> {
-    return this.tripsService.copy(tripId, user, dto);
+  ): Promise<TripActivity[]> {
+    return this.activitiesService.importAll(tripId, user, dto);
   }
 }
