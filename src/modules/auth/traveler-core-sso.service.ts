@@ -58,7 +58,7 @@ export class TravelerCoreSsoService {
     }
   }
 
-  async continueWith(accessToken: string, acceptTerms: boolean | undefined, client?: ClientInfo): Promise<AuthResponseDto> {
+  async continueWith(accessToken: string, acceptTerms: boolean | undefined, client?: ClientInfo, password?: string): Promise<AuthResponseDto> {
     if (!this.core.enabled) throw new UnauthorizedException('Continuing with another Traveler app is unavailable');
     let traveler;
     try {
@@ -93,14 +93,22 @@ export class TravelerCoreSsoService {
         email,
         firstName: traveler.firstName || 'Traveller',
         lastName: traveler.lastName || 'User',
-        // A random unusable password keeps the existing user schema and password-login policy intact.
-        password: randomBytes(32).toString('hex'),
+        // A direct shared-password sign-in may provision this local account. SSO-only
+        // continuation retains an unusable local password.
+        password: password ?? randomBytes(32).toString('hex'),
       });
       await this.userRepo.update(user.id, { travelerCoreSubject: traveler.id });
       await this.legal.accept(user.id);
     }
     await this.sharedProfile.pull(user.id, true);
     return this.auth.signInAs(user.id, acceptTerms, client);
+  }
+
+  /** Authenticates against the shared identity, then provisions/signs in to GoCity. */
+  async loginWithSharedCredentials(email: string, password: string, acceptTerms: boolean | undefined, client?: ClientInfo) {
+    if (!this.core.enabled) throw new UnauthorizedException('Invalid email or password');
+    const tokens = await this.core.login({ email, password });
+    return this.continueWith(tokens.accessToken, acceptTerms, client, password);
   }
 
   /** Creates a 60-second, single-use code for the other native Traveler app. */

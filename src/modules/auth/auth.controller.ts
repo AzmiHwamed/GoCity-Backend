@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Patch, Post, UnauthorizedException } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
@@ -83,9 +83,10 @@ export class AuthController {
     @Client() client: ClientInfo,
   ): Promise<AuthResponseDto> {
     // The email code just proved ownership of the email.
-    return this.authService.verifyRegistration(dto, client).then((r) =>
-      this.travelerCore.share(r, { verifiedEmail: true, password: dto.password }),
-    );
+    return this.authService.verifyRegistration(dto, client).then(async (result) => {
+      await this.authService.provisionSharedFirebaseAccount(dto.email, dto.password);
+      return this.travelerCore.share(result, { verifiedEmail: true, password: dto.password });
+    });
   }
 
   @Public()
@@ -96,9 +97,17 @@ export class AuthController {
   @ApiOkResponse({ type: AuthResponseDto })
   @ApiUnauthorizedResponse({ description: 'Invalid email or password' })
   @ResponseTitle('Login successful')
-  login(@Body() dto: LoginDto, @Client() client: ClientInfo): Promise<AuthResponseDto> {
+  async login(@Body() dto: LoginDto, @Client() client: ClientInfo): Promise<AuthResponseDto> {
     // Active GoCity accounts have a verified email (activation code).
-    return this.authService.login(dto, client).then((r) => this.travelerCore.share(r, { verifiedEmail: true, password: dto.password }));
+    try {
+      const result = await this.authService.login(dto, client);
+      return this.travelerCore.share(result, { verifiedEmail: true, password: dto.password });
+    } catch (error) {
+      // A SmartTravel-created shared account has no GoCity row yet: the same
+      // verified credential can create it here without a second sign-up.
+      if (!(error instanceof UnauthorizedException)) throw error;
+      return this.travelerCore.loginWithSharedCredentials(dto.email, dto.password, dto.acceptTerms, client);
+    }
   }
 
   @Public()

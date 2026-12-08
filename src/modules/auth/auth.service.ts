@@ -6,6 +6,7 @@ import {
   Inject,
   Injectable,
   Logger,
+  ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -106,6 +107,20 @@ export class AuthService {
     if (!user) throw new BadRequestException('Invalid or expired code');
     await this.cache.del(key);
     return this.issueToken(await this.usersService.activate(user.id), client);
+  }
+
+  /** Ensures an email/password account verified in GoCity can sign in to SmartTravel too. */
+  async provisionSharedFirebaseAccount(email: string, password?: string): Promise<void> {
+    if (!password) return;
+    if (!this.firebaseEnabled) {
+      throw new ServiceUnavailableException('Shared account provisioning is unavailable');
+    }
+    try {
+      await getAuth().createUser({ email: email.trim().toLowerCase(), password });
+    } catch (error) {
+      // It may already have been created by SmartTravel; never replace its password.
+      if ((error as { code?: string }).code !== 'auth/email-already-exists') throw error;
+    }
   }
 
   async login({ email, password, acceptTerms }: LoginDto, client?: ClientInfo): Promise<AuthResponseDto> {
