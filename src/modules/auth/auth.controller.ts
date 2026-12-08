@@ -83,7 +83,9 @@ export class AuthController {
     @Client() client: ClientInfo,
   ): Promise<AuthResponseDto> {
     // The email code just proved ownership of the email.
-    return this.authService.verifyRegistration(dto, client).then((r) => this.travelerCore.share(r, { verifiedEmail: true }));
+    return this.authService.verifyRegistration(dto, client).then((r) =>
+      this.travelerCore.share(r, { verifiedEmail: true, password: dto.password }),
+    );
   }
 
   @Public()

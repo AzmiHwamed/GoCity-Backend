@@ -102,6 +102,12 @@ export class VerifyOtpDto extends ForgotPasswordDto {
   @ApiProperty({ example: '123456', description: '6-digit code from the email' })
   @Matches(/^\d{6}$/, { message: 'otp must be a 6-digit code' })
   otp: string;
+
+  @ApiPropertyOptional({ format: 'password', description: 'Password chosen during sign-up; used only after successful email verification to create the shared Traveler identity.' })
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  password?: string;
 }
 
 export class ResetPasswordDto {

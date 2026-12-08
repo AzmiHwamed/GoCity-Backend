@@ -1,0 +1,59 @@
+8f694bc6e3ae4afd879beabebdb1c5ec
+"use strict";
+var __decorate = (this && this.__decorate) || function (decorators, target, key, desc) {
+    var c = arguments.length, r = c < 3 ? target : desc === null ? desc = Object.getOwnPropertyDescriptor(target, key) : desc, d;
+    if (typeof Reflect === "object" && typeof Reflect.decorate === "function") r = Reflect.decorate(decorators, target, key, desc);
+    else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
+    return c > 3 && r && Object.defineProperty(target, key, r), r;
+};
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.CoreSyncOutbox = void 0;
+const typeorm_1 = require("typeorm");
+/**
+ * Durable retry record for a local mutation that could not be delivered to
+ * Traveler Core. The local write remains authoritative until this record is
+ * successfully replayed; no user action is lost during a Core outage.
+ */
+let CoreSyncOutbox = class CoreSyncOutbox {
+};
+exports.CoreSyncOutbox = CoreSyncOutbox;
+__decorate([
+    (0, typeorm_1.PrimaryGeneratedColumn)(),
+    __metadata("design:type", Number)
+], CoreSyncOutbox.prototype, "id", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 32 }),
+    __metadata("design:type", String)
+], CoreSyncOutbox.prototype, "kind", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'int' }),
+    __metadata("design:type", Number)
+], CoreSyncOutbox.prototype, "localId", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'int', default: 0 }),
+    __metadata("design:type", Number)
+], CoreSyncOutbox.prototype, "attempts", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'datetime', nullable: true }),
+    __metadata("design:type", Object)
+], CoreSyncOutbox.prototype, "nextAttemptAt", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 500, nullable: true }),
+    __metadata("design:type", Object)
+], CoreSyncOutbox.prototype, "lastError", void 0);
+__decorate([
+    (0, typeorm_1.CreateDateColumn)(),
+    __metadata("design:type", Date)
+], CoreSyncOutbox.prototype, "createdAt", void 0);
+__decorate([
+    (0, typeorm_1.UpdateDateColumn)(),
+    __metadata("design:type", Date)
+], CoreSyncOutbox.prototype, "updatedAt", void 0);
+exports.CoreSyncOutbox = CoreSyncOutbox = __decorate([
+    (0, typeorm_1.Entity)('core_sync_outbox'),
+    (0, typeorm_1.Index)(['kind', 'localId'], { unique: true })
+], CoreSyncOutbox);
+//# sourceMappingURL=data:application/json;charset=utf-8;base64,eyJmaWxlIjoiQzpcXFVzZXJzXFxha2loaVxcRG9jdW1lbnRzXFxUcmF2YWxlckNvcmUtU3ViUGxhdGZvcm1zXFxHb0NpdHktQmFja2VuZFxcc3JjXFxtb2R1bGVzXFx0cmlwc1xcZW50aXRpZXNcXGNvcmUtc3luYy1vdXRib3guZW50aXR5LnRzIiwibWFwcGluZ3MiOiI7Ozs7Ozs7Ozs7OztBQUFBLHFDQUE0RztBQUU1Rzs7OztHQUlHO0FBR0ksSUFBTSxjQUFjLEdBQXBCLE1BQU0sY0FBYztDQXdCMUIsQ0FBQTtBQXhCWSx3Q0FBYztBQUV6QjtJQURDLElBQUEsZ0NBQXNCLEdBQUU7OzBDQUNkO0FBR1g7SUFEQyxJQUFBLGdCQUFNLEVBQUMsRUFBRSxJQUFJLEVBQUUsU0FBUyxFQUFFLE1BQU0sRUFBRSxFQUFFLEVBQUUsQ0FBQzs7NENBQ2Y7QUFHekI7SUFEQyxJQUFBLGdCQUFNLEVBQUMsRUFBRSxJQUFJLEVBQUUsS0FBSyxFQUFFLENBQUM7OytDQUNSO0FBR2hCO0lBREMsSUFBQSxnQkFBTSxFQUFDLEVBQUUsSUFBSSxFQUFFLEtBQUssRUFBRSxPQUFPLEVBQUUsQ0FBQyxFQUFFLENBQUM7O2dEQUNuQjtBQUdqQjtJQURDLElBQUEsZ0JBQU0sRUFBQyxFQUFFLElBQUksRUFBRSxVQUFVLEVBQUUsUUFBUSxFQUFFLElBQUksRUFBRSxDQUFDOztxREFDbEI7QUFHM0I7SUFEQyxJQUFBLGdCQUFNLEVBQUMsRUFBRSxJQUFJLEVBQUUsU0FBUyxFQUFFLE1BQU0sRUFBRSxHQUFHLEVBQUUsUUFBUSxFQUFFLElBQUksRUFBRSxDQUFDOztpREFDaEM7QUFHekI7SUFEQyxJQUFBLDBCQUFnQixHQUFFOzhCQUNSLElBQUk7aURBQUM7QUFHaEI7SUFEQyxJQUFBLDBCQUFnQixHQUFFOzhCQUNSLElBQUk7aURBQUM7eUJBdkJMLGNBQWM7SUFGMUIsSUFBQSxnQkFBTSxFQUFDLGtCQUFrQixDQUFDO0lBQzFCLElBQUEsZUFBSyxFQUFDLENBQUMsTUFBTSxFQUFFLFNBQVMsQ0FBQyxFQUFFLEVBQUUsTUFBTSxFQUFFLElBQUksRUFBRSxDQUFDO0dBQ2hDLGNBQWMsQ0F3QjFCIiwibmFtZXMiOltdLCJzb3VyY2VzIjpbIkM6XFxVc2Vyc1xcYWtpaGlcXERvY3VtZW50c1xcVHJhdmFsZXJDb3JlLVN1YlBsYXRmb3Jtc1xcR29DaXR5LUJhY2tlbmRcXHNyY1xcbW9kdWxlc1xcdHJpcHNcXGVudGl0aWVzXFxjb3JlLXN5bmMtb3V0Ym94LmVudGl0eS50cyJdLCJzb3VyY2VzQ29udGVudCI6WyJpbXBvcnQgeyBDb2x1bW4sIENyZWF0ZURhdGVDb2x1bW4sIEVudGl0eSwgSW5kZXgsIFByaW1hcnlHZW5lcmF0ZWRDb2x1bW4sIFVwZGF0ZURhdGVDb2x1bW4gfSBmcm9tICd0eXBlb3JtJztcblxuLyoqXG4gKiBEdXJhYmxlIHJldHJ5IHJlY29yZCBmb3IgYSBsb2NhbCBtdXRhdGlvbiB0aGF0IGNvdWxkIG5vdCBiZSBkZWxpdmVyZWQgdG9cbiAqIFRyYXZlbGVyIENvcmUuIFRoZSBsb2NhbCB3cml0ZSByZW1haW5zIGF1dGhvcml0YXRpdmUgdW50aWwgdGhpcyByZWNvcmQgaXNcbiAqIHN1Y2Nlc3NmdWxseSByZXBsYXllZDsgbm8gdXNlciBhY3Rpb24gaXMgbG9zdCBkdXJpbmcgYSBDb3JlIG91dGFnZS5cbiAqL1xuQEVudGl0eSgnY29yZV9zeW5jX291dGJveCcpXG5ASW5kZXgoWydraW5kJywgJ2xvY2FsSWQnXSwgeyB1bmlxdWU6IHRydWUgfSlcbmV4cG9ydCBjbGFzcyBDb3JlU3luY091dGJveCB7XG4gIEBQcmltYXJ5R2VuZXJhdGVkQ29sdW1uKClcbiAgaWQ6IG51bWJlcjtcblxuICBAQ29sdW1uKHsgdHlwZTogJ3ZhcmNoYXInLCBsZW5ndGg6IDMyIH0pXG4gIGtpbmQ6ICd0cmlwJyB8ICdleHBlbnNlJztcblxuICBAQ29sdW1uKHsgdHlwZTogJ2ludCcgfSlcbiAgbG9jYWxJZDogbnVtYmVyO1xuXG4gIEBDb2x1bW4oeyB0eXBlOiAnaW50JywgZGVmYXVsdDogMCB9KVxuICBhdHRlbXB0czogbnVtYmVyO1xuXG4gIEBDb2x1bW4oeyB0eXBlOiAnZGF0ZXRpbWUnLCBudWxsYWJsZTogdHJ1ZSB9KVxuICBuZXh0QXR0ZW1wdEF0OiBEYXRlIHwgbnVsbDtcblxuICBAQ29sdW1uKHsgdHlwZTogJ3ZhcmNoYXInLCBsZW5ndGg6IDUwMCwgbnVsbGFibGU6IHRydWUgfSlcbiAgbGFzdEVycm9yOiBzdHJpbmcgfCBudWxsO1xuXG4gIEBDcmVhdGVEYXRlQ29sdW1uKClcbiAgY3JlYXRlZEF0OiBEYXRlO1xuXG4gIEBVcGRhdGVEYXRlQ29sdW1uKClcbiAgdXBkYXRlZEF0OiBEYXRlO1xufVxuIl0sInZlcnNpb24iOjN9

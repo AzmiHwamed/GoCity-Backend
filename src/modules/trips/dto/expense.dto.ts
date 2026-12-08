@@ -35,10 +35,10 @@ export class CreateExpenseDto {
   @IsEnum(ExpenseCategory)
   category?: ExpenseCategory;
 
-  @ApiPropertyOptional({ example: 'EUR', description: '3-letter currency code' })
-  @IsOptional()
+  @ApiProperty({ example: 'EUR', description: 'Required currency code from GET /currency/currencies' })
+  @IsString()
   @Matches(CURRENCY, { message: 'currency must be a 3-letter code like EUR' })
-  currency?: string | null;
+  currency: string;
 
   @ApiPropertyOptional({ example: '2026-11-01' })
   @IsOptional()

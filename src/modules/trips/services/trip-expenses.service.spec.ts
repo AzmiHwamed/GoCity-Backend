@@ -44,6 +44,10 @@ describe('TripExpensesService', () => {
   };
   const activities = { find: jest.fn(async () => [{ expense: 40 }, { expense: 10.5 }]) };
   const members = { exists: jest.fn(async () => true) };
+  const currencies = {
+    rate: jest.fn().mockResolvedValue({ rate: 1, date: '2026-11-30' }),
+    isSupported: jest.fn().mockResolvedValue(true),
+  };
   const places = {
     findHotels: jest.fn(async () => ({ hotels: [], nextPageToken: null })),
     getHotel: jest.fn(async () => ({
@@ -80,7 +84,7 @@ describe('TripExpensesService', () => {
           useValue: { syncTrip: jest.fn().mockResolvedValue(undefined), push: jest.fn().mockResolvedValue(undefined), pushDelete: jest.fn().mockResolvedValue(undefined) },
         },
         // Same-currency rates only in these tests (1:1).
-        { provide: CurrencyService, useValue: { rate: jest.fn().mockResolvedValue({ rate: 1, date: '2026-11-30' }) } },
+        { provide: CurrencyService, useValue: currencies },
         { provide: getRepositoryToken(User), useValue: { findOne: jest.fn().mockResolvedValue(null) } },
         {
           provide: DataSource,
@@ -92,7 +96,7 @@ describe('TripExpensesService', () => {
   });
 
   it('adds an expense (default category other) and checks who paid is a member', async () => {
-    const e = await service.create(10, 1, { title: 'Taxi', amount: 35.5, paidById: 2 });
+    const e = await service.create(10, 1, { title: 'Taxi', amount: 35.5, currency: 'EUR', paidById: 2 });
     expect(e).toMatchObject({
       tripId: 10,
       title: 'Taxi',
@@ -101,8 +105,15 @@ describe('TripExpensesService', () => {
       isHotelStay: false,
     });
     members.exists.mockResolvedValueOnce(false);
-    await expect(service.create(10, 1, { title: 'x', amount: 1, paidById: 99 })).rejects.toThrow(
+    await expect(service.create(10, 1, { title: 'x', amount: 1, currency: 'EUR', paidById: 99 })).rejects.toThrow(
       'paidById must be a member',
+    );
+  });
+
+  it('rejects a manual expense currency that is not in the supported currency list', async () => {
+    currencies.isSupported.mockResolvedValueOnce(false);
+    await expect(service.create(10, 1, { title: 'Taxi', amount: 35.5, currency: 'XYZ' })).rejects.toThrow(
+      'Unsupported currency: XYZ',
     );
   });
 

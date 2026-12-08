@@ -61,12 +61,12 @@ export class TripExpensesService {
     await this.assertPayerIsMember(tripId, dto.paidById);
     const trip = await this.getTrip(tripId);
     this.assertDateFits(trip, dto.date);
+    await this.assertSupportedCurrency(dto.currency);
+    const currency = dto.currency.toUpperCase();
     const saved = await this.expenses.save(
       this.expenses.create({
         ...dto,
-        // Keep an explicitly supplied receipt currency; otherwise use the
-        // trip's creator-selected base currency.
-        currency: dto.currency ?? trip.currency,
+        currency,
         category: dto.category ?? ExpenseCategory.OTHER,
         tripId,
         createdById: userId,
@@ -86,6 +86,10 @@ export class TripExpensesService {
     }
     await this.assertPayerIsMember(tripId, dto.paidById);
     if (dto.date !== undefined) this.assertDateFits(await this.getTrip(tripId), dto.date);
+    if (dto.currency !== undefined) {
+      await this.assertSupportedCurrency(dto.currency);
+      dto.currency = dto.currency.toUpperCase();
+    }
     delete expense.paidBy; // let paidById decide
     Object.assign(expense, dto);
     await this.expenses.save(expense);
@@ -332,6 +336,13 @@ export class TripExpensesService {
   private assertEditableHere(expense: TripExpense): void {
     if (expense.origin) {
       throw new BadRequestException('This expense was added in SmartTravel. Edit or delete it in SmartTravel.');
+    }
+  }
+
+  /** Manual expenses must use one of the fiat currencies exposed to the client picker. */
+  private async assertSupportedCurrency(currency: string | null | undefined): Promise<void> {
+    if (!currency || !(await this.currencies.isSupported(currency))) {
+      throw new BadRequestException(`Unsupported currency: ${currency ?? 'missing'}`);
     }
   }
 
