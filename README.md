@@ -396,6 +396,32 @@ A trip's total spending = **activity costs** (each activity's `expense`) + **the
 
 `paidById` must be a member of the trip. Amounts aren't converted between currencies; `currencies` in the summary lists which ones were used.
 
+## Booking: flights, travel ideas, eSIMs and partner links
+
+Flight data comes from Travelpayouts (Aviasales), eSIMs from Airalo or an admin-managed list. Every outgoing partner
+link goes through `/booking/go`, which records the click (ids only, never names or emails) and redirects. Env:
+`TRAVELPAYOUTS_TOKEN`, `TRAVELPAYOUTS_MARKER`, `AVIASALES_APP_LINK` / `_IOS_LINK` / `_ANDROID_LINK`,
+`AIRALO_CLIENT_ID` / `AIRALO_CLIENT_SECRET` / `AIRALO_API_URL` (see the env table). What the Travelpayouts API
+returns for our token is documented in [`docs/travelpayouts-api-inventory.md`](docs/travelpayouts-api-inventory.md).
+
+| Method | Route | Access | Description |
+| ------ | ----- | ------ | ----------- |
+| GET | `/booking/flights/places?term=` | public | City or airport code lookup ("lisb" → Lisbon, LIS) |
+| GET | `/booking/flights/prices` | public | Flight prices for a route, cheapest first |
+| GET | `/booking/flights/calendar` | public | Cheapest price per departure day of a month |
+| GET | `/booking/flights/search-link` | public | Partner search page for a route |
+| GET | `/booking/inspiration` | public | "Where can I go?": cheapest destinations and airline deals from an origin |
+| GET | `/booking/inspiration/budget` | public | One-way flights from an origin under a budget |
+| GET | `/booking/app-link` | public | Tracked links to get the Aviasales app |
+| GET | `/booking/esims` | public | Travel eSIMs for a country (code or name), with flag and photos |
+| GET | `/booking/go` | public | Open a partner link: logs the click, then redirects |
+| GET | `/booking/trips/:tripId` | logged in | Booking defaults for a trip |
+| GET | `/booking/trips/:tripId/flights` | logged in | Flights for each trip member from their own home airport |
+| GET / POST / PATCH / DELETE | `/booking/esims/plans[/:id]` | admin | Manage the listed eSIM plans |
+
+Tables: `esim_plans`, `partner_clicks` (migration `1796212800000-AddPartnerClicks`). Users can set
+`homeAirportCode` on their profile for per-member flight searches.
+
 ## TravelerCore: SSO, shared profile, token wallet, shared trips and expenses
 
 GoCity shares one traveler account with SmartTravel through **TravelerCore** (see `../TRAVELER-CORE.md` for the whole
@@ -412,6 +438,10 @@ and `expense-core-sync.service.ts`.
   and adds `travelerCoreRefreshToken` to the response. The web app stores it in Core's SSO cookie.
 - `POST /auth/traveler-core/continue` `{ accessToken, acceptTerms? }` signs in with a Core access token (from
   `GET {core}/api/sso/continue`): finds the user by subject, links an existing user with the same email, or creates one.
+- Native apps (no shared cookie): `POST /auth/mobile-handoff/create` `{ targetClient: 'smarttravel' }` (signed in)
+  returns a one-time code (60 s) to pass to the SmartTravel app through a verified App/Universal Link;
+  `POST /auth/mobile-handoff/exchange` `{ code, acceptTerms? }` (public, rate-limited) signs in with a code created by
+  SmartTravel. See `../TRAVELER-CORE.md` §6.
 
 **Shared profile** — `PATCH /users/me` pushes name, phone, avatar, language and currency to Core; `GET /users/me` and
 `GET /auth/me` pull newer changes (at most every 30 s). A photo set in SmartTravel is returned as `sharedPhotoUrl`.
@@ -541,6 +571,7 @@ npm run migration:run
 | `npm run migration:create --name=X`   | Empty migration                      |
 | `npm run migration:run` / `:revert`   | Apply / roll back                    |
 | `npm run seed:admin`                  | Create the first admin               |
+| `npm run backfill:trip-city-place-ids` | Preview replacement of missing or `demo-*` trip city place IDs; add `-- --apply` to write changes |
 
 > On this machine there's a stray `eslint.config.js` in the parent folder that ESLint 8 picks up first. Run lint as `$env:ESLINT_USE_FLAT_CONFIG='false'; npm run lint` in PowerShell, or remove that file.
 

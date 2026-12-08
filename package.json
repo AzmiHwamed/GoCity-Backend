@@ -21,7 +21,8 @@
     "migration:run": "npm run typeorm -- migration:run",
     "migration:revert": "npm run typeorm -- migration:revert",
     "seed:admin": "ts-node src/database/seeds/seed-admin.ts",
-    "seed:demo": "ts-node src/database/seeds/seed-demo.ts"
+    "seed:demo": "ts-node src/database/seeds/seed-demo.ts",
+    "backfill:trip-city-place-ids": "ts-node src/database/scripts/backfill-trip-city-place-ids.ts"
   },
   "dependencies": {
     "@nestjs/cache-manager": "^2.3.0",
