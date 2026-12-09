@@ -56,7 +56,8 @@ export class AuthController {
   @ApiCreatedResponse({ type: MessageResponseDto })
   @ApiConflictResponse({ description: 'Email already registered' })
   @ResponseTitle('Verification code sent')
-  register(@Body() dto: RegisterDto): Promise<MessageResponseDto> {
+  async register(@Body() dto: RegisterDto): Promise<MessageResponseDto> {
+    await this.travelerCore.assertNoExistingAccount(dto.email);
     return this.authService.register(dto);
   }
 

@@ -58,6 +58,11 @@ export class TravelerCoreSsoService {
     }
   }
 
+  async assertNoExistingAccount(email: string): Promise<void> {
+    if (!this.core.enabled) return;
+    if ((await this.core.exists(email)).exists) throw new ConflictException('A TravelerCore account already exists for this email. Sign in instead.');
+  }
+
   async continueWith(accessToken: string, acceptTerms: boolean | undefined, client?: ClientInfo, password?: string): Promise<AuthResponseDto> {
     if (!this.core.enabled) throw new UnauthorizedException('Continuing with another Traveler app is unavailable');
     let traveler;
@@ -138,7 +143,7 @@ export class TravelerCoreSsoService {
     }
     // No Core identity yet. Reuse the GoCity password when we have it; passwordless users never
     // sign in to Core directly, so give theirs an unguessable one.
-    return this.registerOrSkip({
+    const tokens = await this.registerOrSkip({
       email: user.email,
       password: proof.password ?? randomBytes(32).toString('hex'),
       firstName: user.firstName || undefined,
@@ -146,6 +151,13 @@ export class TravelerCoreSsoService {
       // Only reached with a GoCity-verified email (see `proof.verifiedEmail` above).
       emailVerified: true,
     });
+    if (tokens) {
+      // SmartTravel new accounts start with 30 tokens. Give GoCity-created shared identities the
+      // same welcome balance in TravelerCore's shared wallet. The stable local user ID makes a
+      // retried registration safe: Core records this grant only once.
+      await this.core.walletGrant(tokens.subject, 30, 'GoCity welcome tokens', `gocity:welcome:${user.id}`);
+    }
+    return tokens;
   }
 
   private async registerOrSkip(body: { email: string; password: string; firstName?: string; lastName?: string; emailVerified?: boolean }) {

@@ -39,6 +39,7 @@ export class TravelerCoreClient {
   register(body: { email: string; password: string; firstName?: string; lastName?: string; emailVerified?: boolean }) { return this.request<TravelerCoreTokens>('register', body); }
   /** Issues Core tokens for an existing Core identity. Only call after GoCity itself verified the user's email. */
   issue(email: string) { return this.request<TravelerCoreTokens>('issue', { email }); }
+  exists(email: string) { return this.request<{ exists: boolean }>('exists', { email }); }
 
   /**
    * Verifies a Core access token and resolves the stable subject. This is the single verification
