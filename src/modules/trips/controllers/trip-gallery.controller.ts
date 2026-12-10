@@ -125,7 +125,7 @@ export class TripGalleryController {
   @TripRole(TripMemberRole.EDITOR)
   @ApiOperation({
     summary: 'Choose the cover image (editor or owner)',
-    description: 'mediaId: null goes back to using the first image.',
+    description: 'mediaId: null goes back to using the first photo. Only a photo can be the cover (400 for a video).',
   })
   @ApiOkResponse({ description: 'response_body is null' })
   @ResponseTitle('Cover updated')

@@ -159,4 +159,15 @@ describe('TripGalleryService', () => {
     );
     expect(TripGalleryService.coverUrl({ coverMediaId: null } as Trip, [])).toBeNull();
   });
+
+  it('cover: a video is never the cover, chosen or automatic', async () => {
+    rows.unshift(img(7, { mimeType: 'video/mp4', filename: '7.mp4', position: -1 }));
+    await expect(service.setCover(10, 7)).rejects.toBeInstanceOf(BadRequestException);
+    expect(trips.update).not.toHaveBeenCalled();
+
+    const gallery = await service.findAll(10);
+    expect(gallery[0].id).toBe(7);
+    expect(TripGalleryService.coverUrl({ coverMediaId: null } as Trip, gallery)).toBe('/files/1.png');
+    expect(TripGalleryService.coverUrl({ coverMediaId: 7 } as Trip, gallery)).toBe('/files/1.png');
+  });
 });

@@ -594,3 +594,7 @@ Programs with a price are joined by paying on Moyasar's hosted checkout (an [inv
 4. Both re-fetch the invoice from `MOYASAR_BASE_URL` and only book the place when it is `paid` for the expected amount and currency. A refunded or voided invoice gives up the place.
 
 Payment attempts are stored in `program_payments` (migration `AddProgramPayments`).
+
+## Fresh local data
+
+`npm run db:backup`, `npm run db:reset` (asks you to type RESET, backs up first, keeps reference data and admins; safe while the backend runs) and `npm run db:restore -- <backup folder>` work on the local database only. To reset all three backends at once, run `npm run reset:all` in `TravalerCore-SubPlatforms`. Details: `TravalerCore-SubPlatforms/docs/reset-data/README.md`.

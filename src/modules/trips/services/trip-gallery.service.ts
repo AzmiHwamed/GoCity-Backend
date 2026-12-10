@@ -51,7 +51,8 @@ export class TripGalleryService {
         // file gone from disk: keep copying the rest
       }
     }
-    const cover = copies.find((c) => c.sourceId === sourceTrip.coverMediaId) ?? copies[0];
+    const chosen = TripGalleryService.pickCover(sourceTrip, images);
+    const cover = copies.find((c) => c.sourceId === chosen?.id);
     if (cover) await this.trips.update(targetTripId, { coverMediaId: cover.copyId });
   }
 
@@ -139,16 +140,30 @@ export class TripGalleryService {
     return this.findAll(tripId);
   }
 
-  /** Picks the cover image; null goes back to "first image". */
+  /** Picks the cover photo; null goes back to "first photo". Videos can't be the cover. */
   async setCover(tripId: number, mediaId: number | null): Promise<void> {
-    if (mediaId !== null) await this.getImage(tripId, mediaId);
+    if (mediaId !== null) {
+      const item = await this.getImage(tripId, mediaId);
+      if (!TripGalleryService.isPhoto(item)) {
+        throw new BadRequestException('Only a photo can be the cover, not a video');
+      }
+    }
     await this.trips.update(tripId, { coverMediaId: mediaId });
   }
 
-  /** The chosen cover, or the first image. */
+  static isPhoto(item: Media): boolean {
+    return !item.mimeType || item.mimeType.startsWith('image/');
+  }
+
+  /** The chosen cover photo, else the first photo of the gallery (videos are skipped). */
+  static pickCover(trip: Pick<Trip, 'coverMediaId'>, gallery: Media[]): Media | undefined {
+    const photos = gallery.filter((m) => TripGalleryService.isPhoto(m));
+    return photos.find((m) => m.id === trip.coverMediaId) ?? photos[0];
+  }
+
+  /** The chosen cover, or the first photo. */
   static coverUrl(trip: Trip, gallery: Media[]): string | null {
-    const cover = gallery.find((m) => m.id === trip.coverMediaId) ?? gallery[0];
-    return cover?.url ?? null;
+    return TripGalleryService.pickCover(trip, gallery)?.url ?? null;
   }
 
   private async getImage(tripId: number, mediaId: number): Promise<Media> {

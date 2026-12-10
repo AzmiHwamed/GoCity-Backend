@@ -11,3 +11,6 @@ public/uploads/*
 
 # private program documents (served only through the API)
 storage/
+
+# Local database backups (npm run db:backup / db:reset)
+backups/
